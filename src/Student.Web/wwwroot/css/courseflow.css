@@ -257,7 +257,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     .login-form-wrap { padding: 38px 23px; }
     .admin-form-panel, .table-panel { padding: 15px; }
     .admin-form-grid { grid-template-columns: 1fr; }
-    .admin-schedule-row { grid-template-columns: 62px 78px 78px minmax(90px, 1fr) auto; gap: 5px; }
+    .admin-schedule-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .admin-schedule-row > .form-control { min-width: 0; }
+    .admin-schedule-row > .text-button { grid-column: 1 / -1; justify-self: start; padding: 4px 0; }
     .panel-heading { align-items: flex-start; flex-direction: column; }
     .profile-card dl { grid-template-columns: 1fr; gap: 5px; }
     .profile-card dd { margin-bottom: 9px; }

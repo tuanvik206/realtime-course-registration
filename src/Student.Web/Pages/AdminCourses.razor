@@ -20,7 +20,7 @@
         <div class="admin-schedule-list"><strong>Lịch học</strong>
             @foreach (var schedule in _new.Schedules)
             {
-                <div class="admin-schedule-row"><InputNumber class="form-control" @bind-Value="schedule.DayOfWeek" min="1" max="7" /><InputText class="form-control" @bind-Value="schedule.StartTime" placeholder="08:00" /><InputText class="form-control" @bind-Value="schedule.EndTime" placeholder="10:00" /><InputText class="form-control" @bind-Value="schedule.Room" placeholder="Phòng" /><button class="text-button" type="button" @onclick="() => RemoveSchedule(_new.Schedules, schedule)">Bỏ</button></div>
+                <div class="admin-schedule-row"><InputNumber class="form-control" @bind-Value="schedule.DayOfWeek" min="1" max="7" aria-label="Thứ trong tuần" /><InputText class="form-control" @bind-Value="schedule.StartTime" placeholder="08:00" aria-label="Giờ bắt đầu" /><InputText class="form-control" @bind-Value="schedule.EndTime" placeholder="10:00" aria-label="Giờ kết thúc" /><InputText class="form-control" @bind-Value="schedule.Room" placeholder="Phòng" aria-label="Phòng học" /><button class="text-button" type="button" aria-label="Bỏ buổi học" @onclick="() => RemoveSchedule(_new.Schedules, schedule)">Bỏ</button></div>
             }
             <button class="text-button" type="button" @onclick="() => AddSchedule(_new.Schedules)">+ Thêm buổi học</button>
         </div>
@@ -44,7 +44,7 @@
             <div class="admin-schedule-list"><strong>Lịch học</strong>
                 @foreach (var schedule in _edit.Schedules)
                 {
-                    <div class="admin-schedule-row"><InputNumber class="form-control" @bind-Value="schedule.DayOfWeek" min="1" max="7" /><InputText class="form-control" @bind-Value="schedule.StartTime" placeholder="08:00" /><InputText class="form-control" @bind-Value="schedule.EndTime" placeholder="10:00" /><InputText class="form-control" @bind-Value="schedule.Room" placeholder="Phòng" /><button class="text-button" type="button" @onclick="() => RemoveSchedule(_edit.Schedules, schedule)">Bỏ</button></div>
+                    <div class="admin-schedule-row"><InputNumber class="form-control" @bind-Value="schedule.DayOfWeek" min="1" max="7" aria-label="Thứ trong tuần" /><InputText class="form-control" @bind-Value="schedule.StartTime" placeholder="08:00" aria-label="Giờ bắt đầu" /><InputText class="form-control" @bind-Value="schedule.EndTime" placeholder="10:00" aria-label="Giờ kết thúc" /><InputText class="form-control" @bind-Value="schedule.Room" placeholder="Phòng" aria-label="Phòng học" /><button class="text-button" type="button" aria-label="Bỏ buổi học" @onclick="() => RemoveSchedule(_edit.Schedules, schedule)">Bỏ</button></div>
                 }
                 <button class="text-button" type="button" @onclick="() => AddSchedule(_edit.Schedules)">+ Thêm buổi học</button>
             </div>

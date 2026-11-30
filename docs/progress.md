@@ -15,6 +15,7 @@ Theo yêu cầu người dùng, repository đã gỡ test projects, test plan, .
 - Lỗi dispose SignalR khi rời trang lớp đã được sửa và kiểm tra chuyển từ `/courses` sang `/dashboard`.
 - Các danh sách lớp, môn học, sinh viên, đăng ký và audit dùng chung điều khiển phân trang có nhãn hỗ trợ accessibility.
 - Tìm kiếm/lọc bắt đầu từ trang 1; khi số bản ghi thay đổi, giao diện tự tải trang cuối còn hợp lệ.
+- Đã rà các màn chính trên desktop 1440px và mobile 390px bằng preview mock API. Form lịch học của quản trị chuyển sang hai cột trên mobile; các ô nhập có nhãn cho trình đọc màn hình.
 - Workflow GitHub Actions lịch sử pass trên `59a39ee`, gồm build, tests, PostgreSQL concurrency, Compose config và image build. Workflow đã được gỡ theo yêu cầu.
 
 ## Kiểm tra môi trường hiện tại
