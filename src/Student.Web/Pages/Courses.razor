@@ -17,7 +17,7 @@
         <option value="Open">Đang mở</option>
         <option value="Closed">Đã đóng</option>
     </select>
-    <button class="button button-secondary" @onclick="LoadAsync">Tìm kiếm</button>
+    <button class="button button-secondary" @onclick="SearchAsync">Tìm kiếm</button>
 </section>
 @if (!string.IsNullOrWhiteSpace(_message))
 {
@@ -75,7 +75,7 @@ else if (_result is not null)
     <div class="pagination">
         <button class="button button-secondary" disabled="@(_page <= 1)" @onclick="PreviousPage">← Trước</button>
         <span>Trang @_page</span>
-        <button class="button button-secondary" disabled="@(_result.Items.Count < _pageSize)" @onclick="NextPage">Tiếp →</button>
+        <button class="button button-secondary" disabled="@(_page >= TotalPages)" @onclick="NextPage">Tiếp →</button>
     </div>
 }
 
@@ -142,7 +142,14 @@ else if (_result is not null)
         _registrationWarning = null;
         try
         {
-            _result = await Api.GetCoursesAsync(_search, _status, _page, _pageSize);
+            var result = await Api.GetCoursesAsync(_search, _status, _page, _pageSize);
+            var lastPage = Math.Max(1, (int)Math.Ceiling(result.TotalCount / (double)Math.Max(1, result.PageSize)));
+            if (_page > lastPage)
+            {
+                _page = lastPage;
+                result = await Api.GetCoursesAsync(_search, _status, _page, _pageSize);
+            }
+            _result = result;
             try
             {
                 await LoadRegisteredCoursesAsync();
@@ -173,7 +180,13 @@ else if (_result is not null)
 
     private async Task OnSearchKeyDown(KeyboardEventArgs args)
     {
-        if (args.Key == "Enter") { _page = 1; await LoadAsync(); }
+        if (args.Key == "Enter") await SearchAsync();
+    }
+
+    private async Task SearchAsync()
+    {
+        _page = 1;
+        await LoadAsync();
     }
 
     private async Task RegisterAsync(CourseDto course, bool retry = false)
@@ -218,8 +231,19 @@ else if (_result is not null)
         finally { _busyCourse = null; }
     }
 
-    private async Task PreviousPage() { _page--; await LoadAsync(); }
-    private async Task NextPage() { _page++; await LoadAsync(); }
+    private async Task PreviousPage()
+    {
+        if (_page <= 1) return;
+        _page--;
+        await LoadAsync();
+    }
+
+    private async Task NextPage()
+    {
+        if (_page >= TotalPages) return;
+        _page++;
+        await LoadAsync();
+    }
     private static int CapacityPercent(CourseDto course) =>
         course.Capacity <= 0 ? 0 : Math.Clamp((int)Math.Round(course.RegisteredCount * 100d / course.Capacity), 0, 100);
 

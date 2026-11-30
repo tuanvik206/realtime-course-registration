@@ -46,11 +46,10 @@ Không dùng `docker compose down -v` nếu muốn giữ dữ liệu demo.
 
 ## Build
 
-Ngoài Docker, dùng các lệnh sau để restore và build Release:
-
+```powershell
 dotnet restore RealtimeCourseRegistration.slnx
-
 dotnet build RealtimeCourseRegistration.slnx -c Release
+```
 
 ## Đường dẫn API
 

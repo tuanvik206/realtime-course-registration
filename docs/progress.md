@@ -1,21 +1,28 @@
 # Trạng thái dự án
 
-Ngày cập nhật: 2026-11-25 (Asia/Ho_Chi_Minh)
+Ngày cập nhật: 2026-11-30 (Asia/Ho_Chi_Minh)
 
 ## Phạm vi
 
-Repository gồm năm ứng dụng chạy độc lập và Shared.Contracts: giao diện Blazor, Registration API, gRPC Capacity service, Notification service và Audit worker. README, yêu cầu, kiến trúc, database, API, demo, báo cáo và hướng dẫn commit là tài liệu sử dụng/bàn giao dự án.
+Repository gồm năm ứng dụng chạy độc lập và Shared.Contracts: giao diện Blazor, Registration API, gRPC Capacity service, Notification service và Audit worker. Tài liệu yêu cầu, kiến trúc, database, API, demo, báo cáo và hướng dẫn commit nằm trong `docs/`.
 
-Theo yêu cầu người dùng, repository đã gỡ test projects, test plan, .NET local tool manifest, GitHub Actions workflow và master plan tách rời. Các kết quả CI trước khi gỡ vẫn có trong lịch sử GitHub; chúng không còn tự chạy cho các commit mới.
+Theo yêu cầu người dùng, repository đã gỡ test projects, test plan, .NET local tool manifest, GitHub Actions workflow và master plan tách rời. Kết quả CI trước khi gỡ vẫn có trong lịch sử GitHub; commit mới không tự chạy CI.
 
-## Kiểm tra gần nhất
+## Hoàn thiện gần đây
 
-- Release build sau khi dọn file scaffold pass, 0 warning và 0 error.
-- GitHub Actions trước khi gỡ workflow pass trên commit 59a39ee, gồm build/test .NET, PostgreSQL concurrency integration và Compose image build.
-- Docker Engine local hiện không hoạt động; chưa chạy Compose stack, REST/gRPC end-to-end, hai trình duyệt realtime hoặc failure recovery trên máy này.
+- Nhánh `main` trước lần cập nhật này ở `ca8edd2` (`fix: stop realtime hub safely on navigation`, 2026-11-27).
+- Đăng nhập khôi phục phiên qua cookie HttpOnly sau khi tải lại trang. Tùy chọn ghi nhớ chỉ lưu tên tài khoản; ứng dụng không lưu mật khẩu.
+- Lỗi dispose SignalR khi rời trang lớp đã được sửa và kiểm tra chuyển từ `/courses` sang `/dashboard`.
+- Tìm kiếm lớp trở về trang đầu; phân trang khóa nút theo tổng số trang và điều chỉnh về trang hợp lệ nếu dữ liệu giảm.
+- Workflow GitHub Actions lịch sử pass trên `59a39ee`, gồm build, tests, PostgreSQL concurrency, Compose config và image build. Workflow đã được gỡ theo yêu cầu.
+
+## Kiểm tra môi trường hiện tại
+
+- Docker Engine không khởi động được ngày 2026-11-30 vì pipe `dockerDesktopLinuxEngine` không tồn tại; Compose stack chưa được xác nhận đang chạy.
+- Không ghi nhận kết quả kiểm thử runtime mới trong lần cập nhật này.
 
 ## GitHub
 
 Repository: https://github.com/tuanvik206/realtime-course-registration
 
-Các commit cleanup được đẩy lên nhánh main bằng URL trực tiếp. Trong sandbox này, .git/config không ghi được nên remote origin chưa lưu cục bộ. Giữ commit theo từng tuần thực tế như hướng dẫn trong docs/git-evidence.md.
+Các thay đổi được đẩy lên nhánh `main` bằng commit thực tế. Sandbox không cho lưu remote vào `.git/config`; checkout chính có thể tiếp tục dùng URL trực tiếp khi push.
