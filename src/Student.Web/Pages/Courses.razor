@@ -72,11 +72,8 @@ else if (_result is not null)
             </article>
         }
     </section>
-    <div class="pagination">
-        <button class="button button-secondary" disabled="@(_page <= 1)" @onclick="PreviousPage">← Trước</button>
-        <span>Trang @_page</span>
-        <button class="button button-secondary" disabled="@(_page >= TotalPages)" @onclick="NextPage">Tiếp →</button>
-    </div>
+    <Pagination CurrentPage="_page" PageSize="_result.PageSize" TotalCount="_result.TotalCount"
+                Label="Danh sách lớp" PageChanged="GoToPageAsync" />
 }
 
 @code {
@@ -106,7 +103,7 @@ else if (_result is not null)
         _ => "○ Mất kết nối · dữ liệu có thể cũ"
     };
 
-    private int TotalPages => _result is null ? 1 : Math.Max(1, (int)Math.Ceiling(_result.TotalCount / (double)_result.PageSize));
+    private int TotalPages => _result is null ? 1 : Math.Max(1, (int)Math.Ceiling(_result.TotalCount / (double)Math.Max(1, _result.PageSize)));
 
     protected override Task OnInitializedAsync()
     {
@@ -231,17 +228,9 @@ else if (_result is not null)
         finally { _busyCourse = null; }
     }
 
-    private async Task PreviousPage()
+    private async Task GoToPageAsync(int page)
     {
-        if (_page <= 1) return;
-        _page--;
-        await LoadAsync();
-    }
-
-    private async Task NextPage()
-    {
-        if (_page >= TotalPages) return;
-        _page++;
+        _page = page;
         await LoadAsync();
     }
     private static int CapacityPercent(CourseDto course) =>

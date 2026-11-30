@@ -64,10 +64,8 @@ else if (_registrations is not null)
             </article>
         }
     </div>
-    @if (_registrations.TotalCount > _registrations.PageSize)
-    {
-        <div class="pagination"><button class="button button-secondary" disabled="@(_page <= 1)" @onclick="PreviousPage">← Trước</button><span>Trang @_page</span><button class="button button-secondary" disabled="@(_registrations.Items.Count < _registrations.PageSize)" @onclick="NextPage">Tiếp →</button></div>
-    }
+    <Pagination CurrentPage="_page" PageSize="_registrations.PageSize" TotalCount="_registrations.TotalCount"
+                Label="Lịch sử đăng ký" PageChanged="GoToPageAsync" />
 }
 
 @code {
@@ -84,7 +82,9 @@ else if (_registrations is not null)
 
     protected override async Task OnParametersSetAsync()
     {
-        _history = new Uri(Navigation.Uri).AbsolutePath.EndsWith("/history", StringComparison.OrdinalIgnoreCase);
+        var isHistory = new Uri(Navigation.Uri).AbsolutePath.EndsWith("/history", StringComparison.OrdinalIgnoreCase);
+        if (_history != isHistory) _page = 1;
+        _history = isHistory;
         await LoadAsync();
     }
 
@@ -92,7 +92,17 @@ else if (_registrations is not null)
     {
         _loading = true;
         _error = null;
-        try { _registrations = await Api.GetRegistrationsAsync(_history ? "All" : "Active", _page, 20); }
+        try
+        {
+            var result = await Api.GetRegistrationsAsync(_history ? "All" : "Active", _page, 20);
+            var lastPage = Math.Max(1, (int)Math.Ceiling(result.TotalCount / (double)Math.Max(1, result.PageSize)));
+            if (_page > lastPage)
+            {
+                _page = lastPage;
+                result = await Api.GetRegistrationsAsync(_history ? "All" : "Active", _page, 20);
+            }
+            _registrations = result;
+        }
         catch (ApiException exception) { _error = exception.Message; }
         catch (HttpRequestException) { _error = "Không kết nối được máy chủ."; }
         finally { _loading = false; }
@@ -133,6 +143,5 @@ else if (_registrations is not null)
         finally { _busyId = null; }
     }
 
-    private async Task PreviousPage() { _page--; await LoadAsync(); }
-    private async Task NextPage() { _page++; await LoadAsync(); }
+    private async Task GoToPageAsync(int page) { _page = page; await LoadAsync(); }
 }

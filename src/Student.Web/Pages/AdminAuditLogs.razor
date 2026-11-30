@@ -20,7 +20,8 @@ else if (_result is not null)
         <div class="table-scroll"><table class="admin-table"><thead><tr><th>Thời điểm</th><th>Sự kiện</th><th>Lớp</th><th>Đăng ký</th><th>Sức chứa</th><th>Trạng thái</th><th>Version</th></tr></thead><tbody>
         @foreach (var item in _result.Items) { <tr><td>@item.OccurredAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")</td><td><strong>@item.EventType</strong><small>@item.EventId</small></td><td>@item.CourseSectionId</td><td>@item.RegisteredCount / @item.Capacity</td><td>@item.RemainingSeats</td><td>@item.Status</td><td>@item.Version</td></tr> }
         </tbody></table></div>
-        <div class="pagination"><button class="button button-secondary" disabled="@(_page <= 1)" @onclick="PreviousPage">← Trước</button><span>Trang @_page</span><button class="button button-secondary" disabled="@(_result.Items.Count < _result.PageSize)" @onclick="NextPage">Tiếp →</button></div>
+        <Pagination CurrentPage="_page" PageSize="_result.PageSize" TotalCount="_result.TotalCount"
+                    Label="Nhật ký sự kiện" PageChanged="GoToPageAsync" />
     </section>
 }
 
@@ -45,11 +46,20 @@ else if (_result is not null)
     private async Task LoadAsync()
     {
         _loading = true; _error = null;
-        try { _result = await Api.GetAuditLogsAsync(_eventType, _courseFilter, _studentFilter, _page, 25); }
+        try
+        {
+            var result = await Api.GetAuditLogsAsync(_eventType, _courseFilter, _studentFilter, _page, 25);
+            var lastPage = Math.Max(1, (int)Math.Ceiling(result.TotalCount / (double)Math.Max(1, result.PageSize)));
+            if (_page > lastPage)
+            {
+                _page = lastPage;
+                result = await Api.GetAuditLogsAsync(_eventType, _courseFilter, _studentFilter, _page, 25);
+            }
+            _result = result;
+        }
         catch (ApiException exception) { _error = exception.Message; }
         catch (HttpRequestException) { _error = "Audit Worker không kết nối được."; }
         finally { _loading = false; }
     }
-    private async Task PreviousPage() { _page--; await LoadAsync(); }
-    private async Task NextPage() { _page++; await LoadAsync(); }
+    private async Task GoToPageAsync(int page) { _page = page; await LoadAsync(); }
 }

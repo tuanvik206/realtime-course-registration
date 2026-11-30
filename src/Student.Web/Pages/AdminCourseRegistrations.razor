@@ -13,25 +13,40 @@ else if (_result is not null)
         <div class="table-scroll"><table class="admin-table"><thead><tr><th>Mã SV</th><th>Họ tên</th><th>Email</th><th>Trạng thái</th><th>Ngày đăng ký</th><th>Ngày hủy</th></tr></thead><tbody>
         @foreach (var item in _result.Items) { <tr><td>@(item.StudentCode ?? "Không có hồ sơ")</td><td>@(item.FullName ?? "—")</td><td>@(item.Email ?? "—")</td><td>@(item.Status == "Active" ? "Đang học" : "Đã hủy")</td><td>@item.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td><td>@(item.CancelledAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "—")</td></tr> }
         </tbody></table></div>
-        <div class="pagination"><button class="button button-secondary" disabled="@(_page <= 1)" @onclick="PreviousPage">← Trước</button><span>Trang @_page</span><button class="button button-secondary" disabled="@(_result.Items.Count < _result.PageSize)" @onclick="NextPage">Tiếp →</button></div>
+        <Pagination CurrentPage="_page" PageSize="_result.PageSize" TotalCount="_result.TotalCount"
+                    Label="Danh sách đăng ký" PageChanged="GoToPageAsync" />
     </section>
 }
 
 @code {
     [Parameter] public Guid Id { get; set; }
+    private Guid? _loadedCourseId;
     private PagedResult<CourseRegistrationDto>? _result;
     private bool _loading = true;
     private int _page = 1;
     private string? _error;
-    protected override Task OnParametersSetAsync() => LoadAsync();
+    protected override Task OnParametersSetAsync()
+    {
+        if (_loadedCourseId != Id) { _loadedCourseId = Id; _page = 1; }
+        return LoadAsync();
+    }
     private async Task LoadAsync()
     {
         _loading = true; _error = null;
-        try { _result = await Api.GetCourseRegistrationsAsync(Id, _page, 25); }
+        try
+        {
+            var result = await Api.GetCourseRegistrationsAsync(Id, _page, 25);
+            var lastPage = Math.Max(1, (int)Math.Ceiling(result.TotalCount / (double)Math.Max(1, result.PageSize)));
+            if (_page > lastPage)
+            {
+                _page = lastPage;
+                result = await Api.GetCourseRegistrationsAsync(Id, _page, 25);
+            }
+            _result = result;
+        }
         catch (ApiException exception) { _error = exception.Message; }
         catch (HttpRequestException) { _error = "Không kết nối được máy chủ."; }
         finally { _loading = false; }
     }
-    private async Task PreviousPage() { _page--; await LoadAsync(); }
-    private async Task NextPage() { _page++; await LoadAsync(); }
+    private async Task GoToPageAsync(int page) { _page = page; await LoadAsync(); }
 }

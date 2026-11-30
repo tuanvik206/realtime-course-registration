@@ -54,7 +54,7 @@
     </section>
 }
 <section class="content-panel table-panel">
-    <div class="panel-heading"><div><span class="eyebrow">DANH MỤC</span><h2>@_totalCount lớp học phần</h2></div><div class="toolbar-row"><input class="form-control admin-search" placeholder="Tìm mã lớp/môn..." @bind="_search" @bind:event="oninput" /><button class="button button-secondary" @onclick="LoadCoursesAsync">Tìm</button></div></div>
+    <div class="panel-heading"><div><span class="eyebrow">DANH MỤC</span><h2>@_totalCount lớp học phần</h2></div><div class="toolbar-row"><input class="form-control admin-search" placeholder="Tìm mã lớp/môn..." @bind="_search" @bind:event="oninput" @onkeydown="OnSearchKeyDown" /><button class="button button-secondary" @onclick="SearchAsync">Tìm</button></div></div>
     @if (_loading) { <div class="loading">Đang tải lớp học phần...</div> }
     else if (_error is not null) { <div class="notice notice-error">@_error <button class="text-button" @onclick="LoadCoursesAsync">Thử lại</button></div> }
     else if (_courses.Count == 0) { <div class="empty-state"><h2>Chưa có lớp phù hợp</h2></div> }
@@ -88,7 +88,8 @@
             </tr>
         }
         </tbody></table></div>
-        <div class="pagination"><button class="button button-secondary" disabled="@(_page <= 1)" @onclick="PreviousPage">← Trước</button><span>Trang @_page</span><button class="button button-secondary" disabled="@(_courses.Count < _pageSize)" @onclick="NextPage">Tiếp →</button></div>
+        <Pagination CurrentPage="_page" PageSize="_pageSize" TotalCount="_totalCount"
+                    Label="Danh mục lớp học phần" PageChanged="GoToPageAsync" />
     }
 </section>
 
@@ -125,6 +126,12 @@
         try
         {
             var result = await Api.GetAdminCoursesAsync(_search, page: _page, pageSize: _pageSize);
+            var lastPage = Math.Max(1, (int)Math.Ceiling(result.TotalCount / (double)_pageSize));
+            if (_page > lastPage)
+            {
+                _page = lastPage;
+                result = await Api.GetAdminCoursesAsync(_search, page: _page, pageSize: _pageSize);
+            }
             _courses = result.Items; _totalCount = result.TotalCount;
         }
         catch (ApiException exception) { _error = exception.Message; }
@@ -215,8 +222,9 @@
     private static void AddSchedule(List<ScheduleForm> schedules) { if (schedules.Count < 20) schedules.Add(new ScheduleForm()); }
     private static void RemoveSchedule(List<ScheduleForm> schedules, ScheduleForm item) { if (schedules.Count > 1) schedules.Remove(item); }
 
-    private async Task PreviousPage() { _page--; await LoadCoursesAsync(); }
-    private async Task NextPage() { _page++; await LoadCoursesAsync(); }
+    private async Task SearchAsync() { _page = 1; await LoadCoursesAsync(); }
+    private async Task OnSearchKeyDown(KeyboardEventArgs args) { if (args.Key == "Enter") await SearchAsync(); }
+    private async Task GoToPageAsync(int page) { _page = page; await LoadCoursesAsync(); }
 
     private sealed class CourseForm
     {

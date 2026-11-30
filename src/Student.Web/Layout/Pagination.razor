@@ -1,0 +1,22 @@
+@if (TotalPages > 1)
+{
+    <nav class="pagination" aria-label="@Label">
+        <button class="button button-secondary" type="button" aria-label="Trang trước"
+                disabled="@(CurrentPage <= 1)" @onclick="() => ChangePageAsync(CurrentPage - 1)">← Trước</button>
+        <span aria-live="polite">Trang @CurrentPage / @TotalPages</span>
+        <button class="button button-secondary" type="button" aria-label="Trang tiếp theo"
+                disabled="@(CurrentPage >= TotalPages)" @onclick="() => ChangePageAsync(CurrentPage + 1)">Tiếp →</button>
+    </nav>
+}
+
+@code {
+    [Parameter] public int CurrentPage { get; set; } = 1;
+    [Parameter] public int PageSize { get; set; } = 1;
+    [Parameter] public long TotalCount { get; set; }
+    [Parameter] public string Label { get; set; } = "Phân trang";
+    [Parameter] public EventCallback<int> PageChanged { get; set; }
+
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling(TotalCount / (double)Math.Max(1, PageSize)));
+
+    private Task ChangePageAsync(int page) => PageChanged.InvokeAsync(Math.Clamp(page, 1, TotalPages));
+}

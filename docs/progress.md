@@ -10,16 +10,17 @@ Theo yêu cầu người dùng, repository đã gỡ test projects, test plan, .
 
 ## Hoàn thiện gần đây
 
-- Nhánh `main` trước lần cập nhật này ở `ca8edd2` (`fix: stop realtime hub safely on navigation`, 2026-11-27).
+- Nhánh `main` trước lần cập nhật này ở `5b66066` (`fix: reset course search pagination`, 2026-11-30).
 - Đăng nhập khôi phục phiên qua cookie HttpOnly sau khi tải lại trang. Tùy chọn ghi nhớ chỉ lưu tên tài khoản; ứng dụng không lưu mật khẩu.
 - Lỗi dispose SignalR khi rời trang lớp đã được sửa và kiểm tra chuyển từ `/courses` sang `/dashboard`.
-- Tìm kiếm lớp trở về trang đầu; phân trang khóa nút theo tổng số trang và điều chỉnh về trang hợp lệ nếu dữ liệu giảm.
+- Các danh sách lớp, môn học, sinh viên, đăng ký và audit dùng chung điều khiển phân trang có nhãn hỗ trợ accessibility.
+- Tìm kiếm/lọc bắt đầu từ trang 1; khi số bản ghi thay đổi, giao diện tự tải trang cuối còn hợp lệ.
 - Workflow GitHub Actions lịch sử pass trên `59a39ee`, gồm build, tests, PostgreSQL concurrency, Compose config và image build. Workflow đã được gỡ theo yêu cầu.
 
 ## Kiểm tra môi trường hiện tại
 
-- Docker Engine không khởi động được ngày 2026-11-30 vì pipe `dockerDesktopLinuxEngine` không tồn tại; Compose stack chưa được xác nhận đang chạy.
-- Không ghi nhận kết quả kiểm thử runtime mới trong lần cập nhật này.
+- Release build toàn solution sau đợt cập nhật này thành công, 0 cảnh báo và 0 lỗi.
+- Docker Engine không khởi động được ngày 2026-11-30 vì pipe `dockerDesktopLinuxEngine` không tồn tại; Compose stack chưa được xác nhận đang chạy và không có kết quả runtime mới.
 
 ## GitHub
 
