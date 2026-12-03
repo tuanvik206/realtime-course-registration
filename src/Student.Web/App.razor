@@ -1,6 +1,24 @@
-<Router AppAssembly="@typeof(App).Assembly" NotFoundPage="typeof(Pages.NotFound)">
-    <Found Context="routeData">
-        <RouteGuard RouteData="@routeData" />
-        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
-    </Found>
-</Router>
+@inject NavigationManager Navigation
+
+<ErrorBoundary>
+    <ChildContent>
+        <Router AppAssembly="@typeof(App).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+            <Found Context="routeData">
+                <RouteGuard RouteData="@routeData" />
+                <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+            </Found>
+        </Router>
+    </ChildContent>
+    <ErrorContent Context="exception">
+        <main class="application-error" role="alert">
+            <span class="eyebrow">COURSEFLOW</span>
+            <h1>Trang gặp sự cố</h1>
+            <p>Không thể hiển thị nội dung lúc này. Tải lại trang để tiếp tục.</p>
+            <button class="button button-primary" @onclick="ReloadPage">Tải lại trang</button>
+        </main>
+    </ErrorContent>
+</ErrorBoundary>
+
+@code {
+    private void ReloadPage() => Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
+}

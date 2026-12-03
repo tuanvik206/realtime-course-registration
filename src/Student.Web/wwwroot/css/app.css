@@ -55,6 +55,10 @@ a, .btn-link {
         position: absolute;
         right: 0.75rem;
         top: 0.5rem;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
     }
 
 .blazor-error-boundary {

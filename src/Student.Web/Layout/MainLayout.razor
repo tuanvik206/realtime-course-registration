@@ -24,11 +24,25 @@
                 <button class="button button-quiet" @onclick="SignOut">Đăng xuất</button>
                 @if (Auth.Session?.Role == "Admin")
                 {
-                    <nav class="mobile-nav"><a href="/admin">Tổng quan</a><a href="/admin/courses">Lớp học phần</a><a href="/admin/students">Sinh viên</a><a href="/admin/audit-logs">Audit log</a><a href="/profile">Hồ sơ</a></nav>
+                    <nav class="mobile-nav" aria-label="Điều hướng quản trị">
+                        <NavLink href="/admin" Match="NavLinkMatch.All">Tổng quan</NavLink>
+                        <NavLink href="/admin/subjects">Môn học</NavLink>
+                        <NavLink href="/admin/courses">Lớp học phần</NavLink>
+                        <NavLink href="/admin/students">Sinh viên</NavLink>
+                        <NavLink href="/admin/audit-logs">Audit log</NavLink>
+                        <NavLink href="/profile">Hồ sơ</NavLink>
+                    </nav>
                 }
                 else
                 {
-                    <nav class="mobile-nav"><a href="/dashboard">Tổng quan</a><a href="/courses">Lớp học</a><a href="/my-registrations">Đã đăng ký</a><a href="/schedule">Thời khóa biểu</a><a href="/profile">Hồ sơ</a></nav>
+                    <nav class="mobile-nav" aria-label="Điều hướng sinh viên">
+                        <NavLink href="/dashboard">Tổng quan</NavLink>
+                        <NavLink href="/courses">Lớp học</NavLink>
+                        <NavLink href="/my-registrations">Đã đăng ký</NavLink>
+                        <NavLink href="/history">Lịch sử</NavLink>
+                        <NavLink href="/schedule">Thời khóa biểu</NavLink>
+                        <NavLink href="/profile">Hồ sơ</NavLink>
+                    </nav>
                 }
             }
         </header>

@@ -1,11 +1,18 @@
 @page "/"
 @inject NavigationManager Navigation
 @inject ClientSessionStore Auth
+@inject ApiClient Api
 
 <PageTitle>CourseFlow</PageTitle>
 <div class="loading">Đang mở cổng đăng ký...</div>
 
 @code {
-    protected override void OnInitialized() =>
-        Navigation.NavigateTo(Auth.IsAuthenticated ? "/dashboard" : "/login", replace: true);
+    protected override async Task OnInitializedAsync()
+    {
+        await Auth.RestoreAsync(Api);
+        var destination = Auth.IsAuthenticated
+            ? Auth.Session?.Role == "Admin" ? "/admin" : "/dashboard"
+            : "/login";
+        Navigation.NavigateTo(destination, replace: true);
+    }
 }

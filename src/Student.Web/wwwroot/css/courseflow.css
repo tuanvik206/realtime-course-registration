@@ -230,6 +230,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     .brand.compact .brand-mark { width: 31px; height: 31px; border-radius: 9px; font-size: 11px; }
     .mobile-nav { display: flex; width: 100%; order: 3; gap: 15px; overflow-x: auto; padding: 7px 0 1px; white-space: nowrap; }
     .mobile-nav a { color: #54677f; font-size: 11px; font-weight: 650; }
+.mobile-nav a.active { color: var(--blue); }
     .mobile-header { flex-wrap: wrap; }
     .page-content { padding: 27px 16px 42px; }
     .page-heading { align-items: flex-start; flex-direction: column; gap: 15px; margin-bottom: 21px; }
@@ -399,6 +400,20 @@ body { line-height: 1.55; text-rendering: optimizeLegibility; -webkit-font-smoot
 .form-control { min-height: 48px; }
 .login-card .button-wide { min-height: 50px; }
 .login-help { line-height: 1.6; }
+
+.application-error, .not-found-page {
+    display: grid;
+    min-height: 100vh;
+    align-content: center;
+    justify-items: center;
+    padding: 28px 18px;
+    text-align: center;
+}
+.application-error h1, .not-found-card h1 { margin: 10px 0 8px; color: #1d3453; font-size: clamp(26px, 4vw, 34px); }
+.application-error p, .not-found-card p { max-width: 460px; margin: 0 0 20px; }
+.not-found-card { display: grid; justify-items: center; width: min(100%, 520px); padding: clamp(28px, 5vw, 48px); }
+.not-found-code { margin-bottom: 12px; color: #d9e5f8; font-size: clamp(64px, 12vw, 104px); font-weight: 800; letter-spacing: -.08em; line-height: 1; }
+.not-found-card h1 { margin-top: 8px; }
 
 @media (max-width: 1000px) {
     .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

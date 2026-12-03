@@ -58,13 +58,22 @@
     private readonly LoginForm _model = new();
     private string? _error;
     private bool _busy;
-
     private bool _rememberAccount;
 
     private const string RememberedUsernameKey = "courseflow.remembered-username";
 
     protected override async Task OnInitializedAsync()
     {
+        await Auth.RestoreAsync(Api);
+        if (Auth.IsAuthenticated && Auth.Session is { } session)
+        {
+            var destination = IsLocalReturnUrl(ReturnUrl)
+                ? ReturnUrl!
+                : session.Role == "Admin" ? "/admin" : "/dashboard";
+            Navigation.NavigateTo(destination, replace: true);
+            return;
+        }
+
         try
         {
             var rememberedUsername = await JS.InvokeAsync<string?>("courseFlowStorage.getItem", RememberedUsernameKey);
@@ -126,7 +135,10 @@
     }
 
     private static bool IsLocalReturnUrl(string? value) =>
-        !string.IsNullOrWhiteSpace(value) && value.StartsWith('/') && !value.StartsWith("//");
+        !string.IsNullOrWhiteSpace(value) && value.StartsWith('/') &&
+        !value.StartsWith("//", StringComparison.Ordinal) &&
+        !value.StartsWith("/\\", StringComparison.Ordinal) &&
+        !value.Contains('\\');
 
     private sealed class LoginForm
     {
