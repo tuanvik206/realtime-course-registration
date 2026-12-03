@@ -23,7 +23,7 @@ Theo yêu cầu người dùng, repository đã gỡ test projects, test plan, .
 ## Kiểm tra môi trường hiện tại
 
 - Release build toàn solution sau đợt cập nhật này thành công, 0 cảnh báo và 0 lỗi.
-- Docker Engine vẫn không khởi động được ngày 2026-12-03 vì pipe `dockerDesktopLinuxEngine` không tồn tại; Compose stack chưa được xác nhận đang chạy và không có kết quả runtime mới.
+- Docker Desktop đã khởi động lại ngày 2026-12-03; `docker compose up --build -d` hoàn tất và cả bảy service đều healthy. `http://localhost:3000/` và `/api/health/ready` trả HTTP 200; POST `/api/auth/login` trả 401 với thông tin đăng nhập thử sai, xác nhận endpoint nhận POST.
 
 ## GitHub
 
