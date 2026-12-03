@@ -19,10 +19,6 @@
     </select>
     <button class="button button-secondary" @onclick="SearchAsync">Tìm kiếm</button>
 </section>
-@if (!string.IsNullOrWhiteSpace(_message))
-{
-    <div class="notice @(_isError ? "notice-error" : "notice-success")" role="status">@_message</div>
-}
 @if (!string.IsNullOrWhiteSpace(_registrationWarning))
 {
     <div class="notice notice-info" role="status">@_registrationWarning</div>
@@ -59,14 +55,18 @@ else if (_result is not null)
                     <a class="button button-secondary" href="@($"/courses/{course.Id:D}")">Chi tiết</a>
                     @if (Auth.Session?.Role == "Student")
                     {
-                            <button class="button button-primary" disabled="@(_busyCourse == course.Id || course.Status != "Open" || course.RemainingSeats == 0 || _registeredCourseIds.Contains(course.Id))"
-                                    @onclick="() => RegisterAsync(course)">
-                                @(_busyCourse == course.Id ? "Đang gửi..." : _registeredCourseIds.Contains(course.Id) ? "Đã đăng ký" : "Đăng ký")
-                            </button>
-                            @if (_retryCourse == course.Id)
-                            {
-                                <button class="button button-quiet" @onclick="() => RegisterAsync(course, retry: true)">Thử lại cùng mã</button>
-                            }
+                        @if (_registeredCourseIds.Contains(course.Id))
+                        {
+                            <button class="button button-secondary" disabled>Đã đăng ký</button>
+                        }
+                        else if (course.Status != "Open" || course.RemainingSeats == 0)
+                        {
+                            <button class="button button-primary" disabled>@(course.Status != "Open" ? "Đã đóng" : "Đã đủ chỗ")</button>
+                        }
+                        else
+                        {
+                            <a class="button button-primary" href="@($"/courses/{course.Id:D}/register")">Đăng ký</a>
+                        }
                     }
                 </div>
             </article>
@@ -78,18 +78,13 @@ else if (_result is not null)
 
 @code {
     private const int _pageSize = 8;
-    private readonly Dictionary<Guid, Guid> _operationKeys = new();
     private readonly HashSet<Guid> _registeredCourseIds = new();
     private PagedResult<CourseDto>? _result;
     private string _search = string.Empty;
     private string _status = string.Empty;
     private string? _error;
-    private string? _message;
-    private bool _isError;
     private bool _loading = true;
     private int _page = 1;
-    private Guid? _busyCourse;
-    private Guid? _retryCourse;
     private string _hubState = "Connecting";
     private bool _hubStarted;
     private CancellationTokenSource? _pollCancellation;
@@ -184,48 +179,6 @@ else if (_result is not null)
     {
         _page = 1;
         await LoadAsync();
-    }
-
-    private async Task RegisterAsync(CourseDto course, bool retry = false)
-    {
-        _busyCourse = course.Id;
-        _retryCourse = null;
-        _message = null;
-        var key = retry || _operationKeys.TryGetValue(course.Id, out _)
-            ? _operationKeys[course.Id]
-            : Guid.NewGuid();
-        _operationKeys[course.Id] = key;
-        try
-        {
-            await Api.RegisterAsync(course.Id, key);
-            _operationKeys.Remove(course.Id);
-            _isError = false;
-            _message = $"Đã đăng ký lớp {course.CourseCode}.";
-            await LoadAsync();
-        }
-        catch (ApiException exception)
-        {
-            if (exception.StatusCode == System.Net.HttpStatusCode.ServiceUnavailable)
-            {
-                _retryCourse = course.Id;
-                _isError = true;
-                _message = "Chưa xác định được kết quả đăng ký. Hãy thử lại bằng cùng mã thao tác.";
-            }
-            else
-            {
-                _operationKeys.Remove(course.Id);
-                _isError = true;
-                _message = exception.Message;
-                await LoadAsync();
-            }
-        }
-        catch (HttpRequestException)
-        {
-            _retryCourse = course.Id;
-            _isError = true;
-            _message = "Mất kết nối trong lúc gửi. Hãy thử lại bằng cùng mã thao tác.";
-        }
-        finally { _busyCourse = null; }
     }
 
     private async Task GoToPageAsync(int page)

@@ -127,6 +127,30 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .detail-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 30px; margin-top: 18px; }
 .detail-grid h2 { margin: 9px 0; font-size: 17px; }
 .detail-grid p { color: #536782; font-size: 13px; }
+.detail-registration-action { margin-top: 22px; }
+.detail-registration-action .button-primary { background: #fff; color: #1f53ce; }
+.detail-registration-action .button-primary:hover:not(:disabled) { background: #edf3ff; }
+.registration-flow { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, .85fr); align-items: start; gap: 18px; }
+.registration-review, .registration-action { padding: 24px; }
+.registration-review { min-width: 0; }
+.registration-course-title { margin: 12px 0 5px; color: #20344f; font-size: 24px; letter-spacing: -.035em; }
+.registration-course-meta { margin: 0 0 24px; color: #718198; font-size: 13px; }
+.registration-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.registration-fact { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 14px; border: 1px solid #e8edf4; border-radius: 11px; background: #fafbfd; }
+.registration-fact strong { overflow-wrap: anywhere; color: #304761; font-size: 13px; }
+.registration-schedule { margin-top: 18px; }
+.registration-schedule h3 { margin: 0 0 10px; color: #718198; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+.registration-schedule-list { display: grid; gap: 8px; }
+.registration-schedule-item { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 9px; background: #f4f7fc; color: #49617e; font-size: 12px; }
+.registration-schedule-item strong { color: #2e4e78; }
+.registration-action { position: sticky; top: 24px; }
+.registration-action h2 { margin: 8px 0; color: #213753; font-size: 19px; }
+.registration-action p { color: #718198; font-size: 12px; }
+.registration-action-buttons { display: grid; gap: 9px; margin-top: 18px; }
+.registration-action .notice { margin-top: 14px; }
+.registration-capacity { margin: 18px 0 4px; padding: 14px; border-radius: 10px; background: #f4f7fc; }
+.registration-capacity strong { display: block; color: #213b60; font-size: 24px; }
+.registration-capacity span { color: #718198; font-size: 11px; }
 .toolbar-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
 .segmented { display: inline-flex; gap: 4px; padding: 4px; border-radius: 9px; background: #e9edf4; }
 .segmented a { padding: 8px 13px; border-radius: 6px; color: #68778b; font-size: 12px; font-weight: 650; }
@@ -242,6 +266,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     .stat-card { min-height: 140px; }
     .dashboard-cta { align-items: flex-start; flex-direction: column; }
     .detail-grid { grid-template-columns: 1fr; gap: 14px; }
+    .registration-flow { grid-template-columns: 1fr; }
+    .registration-action { position: static; }
+    .registration-review, .registration-action { padding: 18px; }
     .registration-row { align-items: flex-start; flex-wrap: wrap; padding: 14px; }
     .registration-main { flex-basis: calc(100% - 55px); }
     .registration-actions { width: 100%; justify-content: flex-start; padding-left: 51px; }
@@ -418,6 +445,8 @@ body { line-height: 1.55; text-rendering: optimizeLegibility; -webkit-font-smoot
 @media (max-width: 1000px) {
     .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .stat-card:last-child { grid-column: 1 / -1; }
+    .registration-flow { grid-template-columns: 1fr; }
+    .registration-action { position: static; }
 }
 
 @media (max-width: 720px) {
@@ -434,4 +463,5 @@ body { line-height: 1.55; text-rendering: optimizeLegibility; -webkit-font-smoot
     .page-heading > .button { width: 100%; }
     .results-caption { gap: 10px; font-size: 11px; }
     .course-card-actions .button { flex: 1 1 auto; }
+    .registration-facts { grid-template-columns: 1fr; }
 }

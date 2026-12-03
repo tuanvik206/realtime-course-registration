@@ -1,0 +1,244 @@
+@page "/courses/{Id:guid}/register"
+@attribute [UiAuthorize("Student")]
+@inject ApiClient Api
+
+<PageTitle>Đăng ký học phần · CourseFlow</PageTitle>
+<a class="back-link" href="@($"/courses/{Id:D}")">← Quay lại chi tiết lớp</a>
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">ĐĂNG KÝ HỌC PHẦN</span>
+        <h1>Xác nhận đăng ký</h1>
+        <p class="muted">Kiểm tra thông tin lớp trước khi gửi yêu cầu đăng ký.</p>
+    </div>
+    <a class="button button-secondary" href="/courses">Danh sách lớp</a>
+</div>
+
+@if (_loading)
+{
+    <div class="loading" role="status">Đang tải thông tin lớp...</div>
+}
+else if (_error is not null)
+{
+    <div class="notice notice-error" role="alert">@_error <button class="text-button" @onclick="LoadAsync">Thử lại</button></div>
+}
+else if (_course is not null)
+{
+    <div class="registration-flow">
+        <section class="content-panel registration-review" aria-labelledby="registration-course-title">
+            <div class="course-card-top">
+                <span class="course-code">@_course.CourseCode</span>
+                <span class="badge @(_course.Status == "Open" ? "badge-open" : "badge-closed")">
+                    @(_course.Status == "Open" ? "Đang mở đăng ký" : "Đã đóng")
+                </span>
+            </div>
+            <h2 class="registration-course-title" id="registration-course-title">@_course.SubjectName</h2>
+            <p class="registration-course-meta">@_course.SubjectCode · @_course.Credits tín chỉ</p>
+
+            <div class="registration-facts">
+                <div class="registration-fact"><span class="eyebrow">GIẢNG VIÊN</span><strong>@_course.LecturerName</strong></div>
+                <div class="registration-fact"><span class="eyebrow">HỌC KỲ</span><strong>@_course.SemesterName</strong></div>
+            </div>
+
+            <div class="registration-schedule">
+                <h3>LỊCH HỌC</h3>
+                @if (_course.Schedules.Count == 0)
+                {
+                    <p class="muted">Lớp chưa cập nhật lịch học.</p>
+                }
+                else
+                {
+                    <div class="registration-schedule-list">
+                        @foreach (var schedule in _course.Schedules)
+                        {
+                            <div class="registration-schedule-item">
+                                <span aria-hidden="true">▦</span>
+                                <strong>Thứ @schedule.DayOfWeek</strong>
+                                <span>@schedule.StartTime[..5]–@schedule.EndTime[..5]</span>
+                                <span>Phòng @schedule.Room</span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+
+        <aside class="content-panel registration-action" aria-labelledby="registration-action-title">
+            <span class="eyebrow">BƯỚC CUỐI</span>
+            @if (_completed)
+            {
+                <h2 id="registration-action-title">Đăng ký thành công</h2>
+                <div class="notice notice-success" role="status">@_message</div>
+                <div class="registration-action-buttons">
+                    <a class="button button-primary button-wide" href="/my-registrations">Xem học phần của tôi</a>
+                    <a class="button button-secondary button-wide" href="/courses">Tìm lớp khác</a>
+                </div>
+            }
+            else if (_registered)
+            {
+                <h2 id="registration-action-title">Bạn đã đăng ký lớp này</h2>
+                <p>Học phần đang có trong danh sách đăng ký của bạn.</p>
+                <div class="registration-action-buttons">
+                    <a class="button button-primary button-wide" href="/my-registrations">Xem học phần của tôi</a>
+                    <a class="button button-secondary button-wide" href="/courses">Quay lại danh sách lớp</a>
+                </div>
+            }
+            else
+            {
+                <h2 id="registration-action-title">Hoàn tất đăng ký?</h2>
+                <p>Máy chủ sẽ kiểm tra lại trạng thái lớp và giữ chỗ khi bạn xác nhận.</p>
+                <div class="registration-capacity">
+                    <strong>@_course.RemainingSeats <span>/ @_course.Capacity</span></strong>
+                    <span>chỗ còn lại tại thời điểm tải dữ liệu</span>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(_lookupWarning))
+                {
+                    <div class="notice notice-info" role="status">@_lookupWarning</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(_message))
+                {
+                    <div class="notice notice-error" role="alert">@_message</div>
+                }
+                @if (_course.Status != "Open")
+                {
+                    <div class="notice notice-info" role="status">Lớp này đã đóng đăng ký.</div>
+                }
+                else if (_course.RemainingSeats <= 0)
+                {
+                    <div class="notice notice-info" role="status">Lớp đã đủ chỗ. Hãy chọn lớp khác.</div>
+                }
+                <div class="registration-action-buttons">
+                    <button class="button button-primary button-wide" disabled="@(!CanRegister || _busy)" @onclick="SubmitAsync">
+                        @(_busy ? "Đang gửi yêu cầu..." : _retryAvailable ? "Thử lại cùng yêu cầu" : "Xác nhận đăng ký")
+                    </button>
+                    <a class="button button-secondary button-wide" href="/courses">Chọn lớp khác</a>
+                </div>
+            }
+        </aside>
+    </div>
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    private CourseDto? _course;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _registered;
+    private bool _completed;
+    private bool _retryAvailable;
+    private Guid _operationKey = Guid.NewGuid();
+    private Guid? _loadedCourseId;
+    private string? _error;
+    private string? _message;
+    private string? _lookupWarning;
+
+    private bool CanRegister => _course is { Status: "Open", RemainingSeats: > 0 } && !_registered && !_completed;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedCourseId != Id)
+        {
+            _loadedCourseId = Id;
+            _operationKey = Guid.NewGuid();
+            _course = null;
+            _registered = false;
+            _completed = false;
+            _retryAvailable = false;
+            _message = null;
+        }
+
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _error = null;
+        _lookupWarning = null;
+        try
+        {
+            _course = await Api.GetCourseAsync(Id);
+            try
+            {
+                _registered = await IsAlreadyRegisteredAsync();
+            }
+            catch (ApiException)
+            {
+                _lookupWarning = "Không tải được đăng ký hiện tại; máy chủ vẫn sẽ kiểm tra trùng khi xác nhận.";
+            }
+            catch (HttpRequestException)
+            {
+                _lookupWarning = "Không xác minh được đăng ký hiện tại; máy chủ vẫn sẽ kiểm tra trùng khi xác nhận.";
+            }
+        }
+        catch (ApiException exception) { _error = exception.Message; }
+        catch (HttpRequestException) { _error = "Không kết nối được máy chủ."; }
+        finally { _loading = false; }
+    }
+
+    private async Task<bool> IsAlreadyRegisteredAsync()
+    {
+        var page = 1;
+        while (true)
+        {
+            var registrations = await Api.GetRegistrationsAsync("Active", page, 100);
+            if (registrations.Items.Any(item => item.CourseSectionId == Id)) return true;
+
+            var pageCount = Math.Max(1, (int)Math.Ceiling(registrations.TotalCount / (double)Math.Max(1, registrations.PageSize)));
+            if (page >= pageCount) return false;
+            page++;
+        }
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (!CanRegister || _busy) return;
+
+        _busy = true;
+        _message = null;
+        try
+        {
+            var result = await Api.RegisterAsync(Id, _operationKey);
+            _retryAvailable = false;
+            _registered = true;
+            _completed = true;
+            _message = $"Bạn đã đăng ký thành công lớp {_course!.CourseCode}.";
+            _course = _course with
+            {
+                Capacity = result.Capacity,
+                RegisteredCount = result.RegisteredCount,
+                RemainingSeats = result.RemainingSeats,
+                Version = result.Version
+            };
+        }
+        catch (ApiException exception)
+        {
+            if (exception.StatusCode == System.Net.HttpStatusCode.ServiceUnavailable)
+            {
+                _retryAvailable = true;
+                _message = "Chưa xác định được kết quả. Hãy thử lại để gửi cùng mã thao tác.";
+            }
+            else
+            {
+                _retryAvailable = false;
+                _operationKey = Guid.NewGuid();
+                _message = exception.Message;
+                if (exception.StatusCode == System.Net.HttpStatusCode.Conflict)
+                {
+                    try { _registered = await IsAlreadyRegisteredAsync(); }
+                    catch (ApiException) { }
+                    catch (HttpRequestException) { }
+                }
+                try { _course = await Api.GetCourseAsync(Id); }
+                catch (ApiException) { }
+                catch (HttpRequestException) { }
+            }
+        }
+        catch (HttpRequestException)
+        {
+            _retryAvailable = true;
+            _message = "Mất kết nối khi gửi yêu cầu. Thử lại để gửi cùng mã thao tác.";
+        }
+        finally { _busy = false; }
+    }
+}

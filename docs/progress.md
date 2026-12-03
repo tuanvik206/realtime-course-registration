@@ -10,7 +10,7 @@ Theo yêu cầu người dùng, repository đã gỡ test projects, test plan, .
 
 ## Hoàn thiện gần đây
 
-- Nhánh `main` trước lần cập nhật này ở `27e40be` (`fix: keep admin schedule editor inside mobile layout`, 2026-11-30).
+- Nhánh `main` trước lần cập nhật này ở `2ba0678` (`docs: record demo session restore verification`, 2026-12-03).
 - Đăng nhập khôi phục phiên qua cookie HttpOnly sau khi tải lại trang. Tùy chọn ghi nhớ chỉ lưu tên tài khoản; ứng dụng không lưu mật khẩu.
 - Lỗi dispose SignalR khi rời trang lớp đã được sửa và kiểm tra chuyển từ `/courses` sang `/dashboard`.
 - Các danh sách lớp, môn học, sinh viên, đăng ký và audit dùng chung điều khiển phân trang có nhãn hỗ trợ accessibility.
@@ -18,6 +18,7 @@ Theo yêu cầu người dùng, repository đã gỡ test projects, test plan, .
 - Đã rà các màn chính trên desktop 1440px và mobile 390px bằng preview mock API. Form lịch học của quản trị chuyển sang hai cột trên mobile; các ô nhập có nhãn cho trình đọc màn hình.
 - Trang gốc và đăng nhập khôi phục phiên cookie trước khi điều hướng; phiên đã có sẽ đi thẳng vào khu vực đúng vai trò.
 - Trang 404 và lỗi render có hướng dẫn tiếng Việt; menu mobile có đủ mục cho sinh viên và quản trị.
+- Luồng đăng ký sinh viên có trang xác nhận riêng tại `/courses/{id}/register`; danh sách và chi tiết lớp dẫn sang trang này, nơi kiểm tra đăng ký hiện có và sức chứa trước khi xác nhận.
 - Workflow GitHub Actions lịch sử pass trên `59a39ee`, gồm build, tests, PostgreSQL concurrency, Compose config và image build. Workflow đã được gỡ theo yêu cầu.
 
 ## Kiểm tra môi trường hiện tại

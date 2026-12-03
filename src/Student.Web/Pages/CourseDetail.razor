@@ -23,6 +23,19 @@ else if (_course is not null)
         <h1>@_course.SubjectName</h1>
         <p class="muted">@_course.SubjectCode · @_course.CourseCode · @_course.Credits tín chỉ</p>
         <div class="detail-seats"><strong>@_course.RemainingSeats</strong><span>chỗ còn lại trên @_course.Capacity</span></div>
+        @if (Auth.Session?.Role == "Student")
+        {
+            <div class="detail-registration-action">
+                @if (_course.Status == "Open" && _course.RemainingSeats > 0)
+                {
+                    <a class="button button-primary" href="@($"/courses/{_course.Id:D}/register")">Đăng ký lớp này</a>
+                }
+                else
+                {
+                    <button class="button button-primary" disabled>@(_course.Status != "Open" ? "Lớp đã đóng" : "Lớp đã đủ chỗ")</button>
+                }
+            </div>
+        }
     </section>
     <section class="content-panel detail-grid">
         <div><span class="eyebrow">GIẢNG VIÊN</span><h2>@_course.LecturerName</h2></div>
