@@ -23,7 +23,7 @@ Theo yêu cầu người dùng, repository đã gỡ test projects, test plan, .
 ## Kiểm tra môi trường hiện tại
 
 - Release build toàn solution sau đợt cập nhật này thành công, 0 cảnh báo và 0 lỗi.
-- Docker Desktop đã khởi động lại ngày 2026-12-03; `docker compose up --build -d` hoàn tất và cả bảy service đều healthy. `http://localhost:3000/` và `/api/health/ready` trả HTTP 200; POST `/api/auth/login` trả 401 với thông tin đăng nhập thử sai, xác nhận endpoint nhận POST.
+- Docker Desktop đã khởi động lại ngày 2026-12-03; `docker compose up --build -d` hoàn tất và cả bảy service đều healthy. `http://localhost:3000/` và `/api/health/ready` trả HTTP 200; POST `/api/auth/login` trả HTTP 401 với thông tin đăng nhập thử sai, xác nhận endpoint nhận POST. Đăng nhập tài khoản demo `student1` và GET `/api/auth/me` trong cùng cookie session đều trả HTTP 200; vai trò trả về là Student.
 
 ## GitHub
 
