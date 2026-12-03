@@ -465,3 +465,79 @@ body { line-height: 1.55; text-rendering: optimizeLegibility; -webkit-font-smoot
     .course-card-actions .button { flex: 1 1 auto; }
     .registration-facts { grid-template-columns: 1fr; }
 }
+
+/* Collapsible desktop sidebar and mobile navigation drawer */
+.sidebar-brand-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; }
+.sidebar-brand-row .brand { min-width: 0; }
+.brand-copy { min-width: 0; }
+.sidebar-toggle { flex: 0 0 30px; width: 30px; height: 30px; border: 1px solid rgb(255 255 255 / 13%); color: #d5e2f5; }
+.sidebar-toggle:hover { background: #203b63; }
+.sidebar-toggle span { display: block; font-size: 24px; line-height: 1; }
+.mobile-menu-toggle { display: none; flex: 0 0 36px; width: 36px; height: 36px; border: 1px solid #e1e7f0; color: #3f5878; }
+.mobile-menu-toggle span { font-size: 20px; line-height: 1; }
+.sidebar-backdrop { display: none; }
+.sidebar, .main-content { transition: width .2s ease, margin-left .2s ease; }
+
+.app-shell.sidebar-collapsed .sidebar { width: 76px; padding-right: 10px; padding-left: 10px; }
+.app-shell.sidebar-collapsed .main-content { margin-left: 76px; }
+.app-shell.sidebar-collapsed .sidebar-brand-row { flex-direction: column; gap: 11px; }
+.app-shell.sidebar-collapsed .sidebar-brand-row .brand { justify-content: center; }
+.app-shell.sidebar-collapsed .brand-copy,
+.app-shell.sidebar-collapsed .nav-caption,
+.app-shell.sidebar-collapsed .nav-label,
+.app-shell.sidebar-collapsed .profile-copy { display: none; }
+.app-shell.sidebar-collapsed .side-nav { align-items: stretch; margin-top: 32px; }
+.app-shell.sidebar-collapsed .side-nav .nav-link { justify-content: center; gap: 0; padding-right: 0; padding-left: 0; }
+.app-shell.sidebar-collapsed .side-nav .nav-icon { width: 28px; }
+.app-shell.sidebar-collapsed .sidebar-profile { justify-content: center; flex-wrap: wrap; gap: 7px; padding: 12px 0 0; }
+.app-shell.sidebar-collapsed .sidebar-profile .icon-button { flex: 0 0 100%; }
+
+@media (max-width: 1000px) and (min-width: 721px) {
+    .app-shell.sidebar-collapsed .sidebar { width: 76px; }
+    .app-shell.sidebar-collapsed .main-content { margin-left: 76px; }
+}
+
+@media (max-width: 720px) {
+    .sidebar {
+        display: flex;
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 8;
+        width: min(82vw, 300px);
+        padding: 22px 16px 18px;
+        transform: translateX(-105%);
+        visibility: hidden;
+        transition: transform .22s ease, visibility .22s ease;
+    }
+    .app-shell.mobile-sidebar-open .sidebar { transform: translateX(0); visibility: visible; }
+    .app-shell.sidebar-collapsed .sidebar { width: min(82vw, 300px); padding: 22px 16px 18px; }
+    .app-shell.sidebar-collapsed .sidebar-brand-row { flex-direction: row; gap: 8px; }
+    .app-shell.sidebar-collapsed .brand-copy,
+    .app-shell.sidebar-collapsed .nav-caption,
+    .app-shell.sidebar-collapsed .nav-label,
+    .app-shell.sidebar-collapsed .profile-copy { display: initial; }
+    .app-shell.sidebar-collapsed .side-nav { align-items: stretch; margin-top: 54px; }
+    .app-shell.sidebar-collapsed .side-nav .nav-link { justify-content: flex-start; gap: 12px; padding-right: 12px; padding-left: 12px; }
+    .app-shell.sidebar-collapsed .side-nav .nav-icon { width: 21px; }
+    .app-shell.sidebar-collapsed .sidebar-profile { justify-content: flex-start; flex-wrap: nowrap; gap: 10px; padding: 15px 4px 2px; }
+    .app-shell.sidebar-collapsed .sidebar-profile .icon-button { flex: 0 0 32px; }
+    .desktop-sidebar-toggle { display: none; }
+    .mobile-menu-toggle { display: inline-grid; place-items: center; }
+    .mobile-header { justify-content: flex-start; }
+    .mobile-header > .brand.compact { flex: 1; }
+    .sidebar-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 7;
+        display: block;
+        border: 0;
+        background: rgb(11 22 39 / 48%);
+        cursor: default;
+    }
+    .app-shell:not(.mobile-sidebar-open) .sidebar-backdrop { display: none; }
+    .mobile-nav { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar, .main-content { transition: none; }
+}

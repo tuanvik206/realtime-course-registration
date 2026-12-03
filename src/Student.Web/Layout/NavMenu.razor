@@ -4,20 +4,20 @@
     @if (Auth.Session?.Role == "Admin")
     {
         <span class="nav-caption nav-caption-spaced">QUẢN TRỊ</span>
-        <NavLink class="nav-link" href="/admin"><span class="nav-icon">▥</span>Tổng quan</NavLink>
-        <NavLink class="nav-link" href="/admin/subjects"><span class="nav-icon">◈</span>Môn học</NavLink>
-        <NavLink class="nav-link" href="/admin/courses"><span class="nav-icon">▤</span>Lớp học phần</NavLink>
-        <NavLink class="nav-link" href="/admin/students"><span class="nav-icon">♙</span>Sinh viên</NavLink>
-        <NavLink class="nav-link" href="/admin/audit-logs"><span class="nav-icon">◷</span>Audit log</NavLink>
+        <NavLink class="nav-link" href="/admin" Match="NavLinkMatch.All" title="Tổng quan"><span class="nav-icon" aria-hidden="true">▥</span><span class="nav-label">Tổng quan</span></NavLink>
+        <NavLink class="nav-link" href="/admin/subjects" title="Môn học"><span class="nav-icon" aria-hidden="true">◈</span><span class="nav-label">Môn học</span></NavLink>
+        <NavLink class="nav-link" href="/admin/courses" title="Lớp học phần"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Lớp học phần</span></NavLink>
+        <NavLink class="nav-link" href="/admin/students" title="Sinh viên"><span class="nav-icon" aria-hidden="true">♙</span><span class="nav-label">Sinh viên</span></NavLink>
+        <NavLink class="nav-link" href="/admin/audit-logs" title="Audit log"><span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label">Audit log</span></NavLink>
     }
     else
     {
         <span class="nav-caption">CỔNG SINH VIÊN</span>
-        <NavLink class="nav-link" href="/dashboard"><span class="nav-icon">⌂</span>Tổng quan</NavLink>
-        <NavLink class="nav-link" href="/courses"><span class="nav-icon">▤</span>Danh sách lớp</NavLink>
-        <NavLink class="nav-link" href="/my-registrations"><span class="nav-icon">✓</span>Học phần của tôi</NavLink>
-        <NavLink class="nav-link" href="/schedule"><span class="nav-icon">▦</span>Thời khóa biểu</NavLink>
-        <NavLink class="nav-link" href="/history"><span class="nav-icon">◷</span>Lịch sử đăng ký</NavLink>
+        <NavLink class="nav-link" href="/dashboard" title="Tổng quan"><span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-label">Tổng quan</span></NavLink>
+        <NavLink class="nav-link" href="/courses" title="Danh sách lớp"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Danh sách lớp</span></NavLink>
+        <NavLink class="nav-link" href="/my-registrations" title="Học phần của tôi"><span class="nav-icon" aria-hidden="true">✓</span><span class="nav-label">Học phần của tôi</span></NavLink>
+        <NavLink class="nav-link" href="/schedule" title="Thời khóa biểu"><span class="nav-icon" aria-hidden="true">▦</span><span class="nav-label">Thời khóa biểu</span></NavLink>
+        <NavLink class="nav-link" href="/history" title="Lịch sử đăng ký"><span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label">Lịch sử đăng ký</span></NavLink>
     }
-    <NavLink class="nav-link" href="/profile"><span class="nav-icon">♙</span>Hồ sơ</NavLink>
+    <NavLink class="nav-link" href="/profile" title="Hồ sơ"><span class="nav-icon" aria-hidden="true">♙</span><span class="nav-label">Hồ sơ</span></NavLink>
 </nav>

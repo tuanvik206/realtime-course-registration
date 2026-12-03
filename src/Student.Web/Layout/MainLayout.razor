@@ -1,13 +1,31 @@
 @inherits LayoutComponentBase
+@implements IDisposable
 @inject ClientSessionStore Auth
 @inject ApiClient Api
 @inject NavigationManager Navigation
+@inject Microsoft.JSInterop.IJSRuntime JS
 
-<div class="app-shell">
+<div class="app-shell @(_sidebarCollapsed ? "sidebar-collapsed" : string.Empty) @(_mobileSidebarOpen ? "mobile-sidebar-open" : string.Empty)">
     @if (Auth.IsAuthenticated && Auth.Session is not null)
     {
+        @if (_mobileSidebarOpen)
+        {
+            <button class="sidebar-backdrop" type="button" aria-label="Đóng thanh điều hướng" @onclick="CloseMobileSidebar"></button>
+        }
         <aside class="sidebar">
-            <a class="brand" href="/dashboard"><span class="brand-mark">CR</span><span>Course<span class="brand-light">Flow</span><small>Đăng ký học phần</small></span></a>
+            <div class="sidebar-brand-row">
+                <a class="brand" href="@(Auth.Session.Role == "Admin" ? "/admin" : "/dashboard")" aria-label="CourseFlow - về tổng quan">
+                    <span class="brand-mark">CR</span>
+                    <span class="brand-copy">Course<span class="brand-light">Flow</span><small>Đăng ký học phần</small></span>
+                </a>
+                <button class="icon-button sidebar-toggle desktop-sidebar-toggle" type="button"
+                        aria-label="@(_sidebarCollapsed ? "Mở rộng thanh điều hướng" : "Thu gọn thanh điều hướng")"
+                        aria-expanded="@(!_sidebarCollapsed)"
+                        title="@(_sidebarCollapsed ? "Mở rộng thanh điều hướng" : "Thu gọn thanh điều hướng")"
+                        @onclick="ToggleSidebarAsync">
+                    <span aria-hidden="true">@(_sidebarCollapsed ? "›" : "‹")</span>
+                </button>
+            </div>
             <NavMenu />
             <div class="sidebar-profile">
                 <div class="avatar">@Initials(Auth.Session.DisplayName)</div>
@@ -18,32 +36,22 @@
     }
     <main class="main-content">
         <header class="mobile-header">
-            <a class="brand compact" href="/dashboard"><span class="brand-mark">CR</span> CourseFlow</a>
+            @if (Auth.IsAuthenticated)
+            {
+                <button class="icon-button mobile-menu-toggle" type="button"
+                        aria-label="@(_mobileSidebarOpen ? "Đóng menu" : "Mở menu")"
+                        aria-expanded="@_mobileSidebarOpen"
+                        title="@(_mobileSidebarOpen ? "Đóng menu" : "Mở menu")"
+                        @onclick="ToggleMobileSidebar">
+                    <span aria-hidden="true">@(_mobileSidebarOpen ? "×" : "☰")</span>
+                </button>
+            }
+            <a class="brand compact" href="@(Auth.Session?.Role == "Admin" ? "/admin" : "/dashboard")">
+                <span class="brand-mark">CR</span><span>CourseFlow</span>
+            </a>
             @if (Auth.IsAuthenticated)
             {
                 <button class="button button-quiet" @onclick="SignOut">Đăng xuất</button>
-                @if (Auth.Session?.Role == "Admin")
-                {
-                    <nav class="mobile-nav" aria-label="Điều hướng quản trị">
-                        <NavLink href="/admin" Match="NavLinkMatch.All">Tổng quan</NavLink>
-                        <NavLink href="/admin/subjects">Môn học</NavLink>
-                        <NavLink href="/admin/courses">Lớp học phần</NavLink>
-                        <NavLink href="/admin/students">Sinh viên</NavLink>
-                        <NavLink href="/admin/audit-logs">Audit log</NavLink>
-                        <NavLink href="/profile">Hồ sơ</NavLink>
-                    </nav>
-                }
-                else
-                {
-                    <nav class="mobile-nav" aria-label="Điều hướng sinh viên">
-                        <NavLink href="/dashboard">Tổng quan</NavLink>
-                        <NavLink href="/courses">Lớp học</NavLink>
-                        <NavLink href="/my-registrations">Đã đăng ký</NavLink>
-                        <NavLink href="/history">Lịch sử</NavLink>
-                        <NavLink href="/schedule">Thời khóa biểu</NavLink>
-                        <NavLink href="/profile">Hồ sơ</NavLink>
-                    </nav>
-                }
             }
         </header>
         <article class="page-content">@Body</article>
@@ -51,6 +59,52 @@
 </div>
 
 @code {
+    private const string SidebarPreferenceKey = "courseflow.sidebar-collapsed";
+    private bool _sidebarCollapsed;
+    private bool _mobileSidebarOpen;
+
+    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            _sidebarCollapsed = await JS.InvokeAsync<string?>("courseFlowStorage.getItem", SidebarPreferenceKey) == "true";
+            if (_sidebarCollapsed) StateHasChanged();
+        }
+        catch (Microsoft.JSInterop.JSException)
+        {
+            // Keep the sidebar expanded if browser storage is unavailable.
+        }
+    }
+
+    private async Task ToggleSidebarAsync()
+    {
+        _sidebarCollapsed = !_sidebarCollapsed;
+        try
+        {
+            await JS.InvokeVoidAsync("courseFlowStorage.setItem", SidebarPreferenceKey, _sidebarCollapsed ? "true" : "false");
+        }
+        catch (Microsoft.JSInterop.JSException)
+        {
+            // The layout still works if browser storage is unavailable.
+        }
+    }
+
+    private void ToggleMobileSidebar() => _mobileSidebarOpen = !_mobileSidebarOpen;
+    private void CloseMobileSidebar() => _mobileSidebarOpen = false;
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs args)
+    {
+        if (!_mobileSidebarOpen) return;
+        _ = InvokeAsync(() =>
+        {
+            _mobileSidebarOpen = false;
+            StateHasChanged();
+        });
+    }
+
     private async Task SignOut()
     {
         try { await Api.LogoutAsync(); }
@@ -67,4 +121,6 @@
         var parts = value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         return string.Concat(parts.TakeLast(2).Select(part => char.ToUpperInvariant(part[0])));
     }
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
 }
