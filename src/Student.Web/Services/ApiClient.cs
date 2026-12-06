@@ -207,7 +207,7 @@ public sealed class ApiException(HttpStatusCode statusCode, string errorCode, st
 }
 
 public sealed record LoginRequest(string Username, string Password);
-public sealed record LoginResponse(string AccessToken, DateTimeOffset ExpiresAt, string Role, Guid? StudentId, string DisplayName);
+public sealed record LoginResponse(DateTimeOffset ExpiresAt, string Role, Guid? StudentId, string DisplayName);
 public sealed record PagedResult<T>(IReadOnlyList<T> Items, int Page, int PageSize, long TotalCount);
 public sealed record CourseScheduleDto(int DayOfWeek, string StartTime, string EndTime, string Room);
 public sealed record CourseDto(

@@ -46,7 +46,7 @@ public static class AuthEndpoints
 
         var (token, expiresAt) = tokenService.CreateToken(user);
         httpContext.Response.Cookies.Append("courseflow.auth", token, CreateCookieOptions(httpContext, expiresAt));
-        return Results.Ok(new LoginResponse(token, expiresAt, user.Role.ToString(), user.Student?.Id,
+        return Results.Ok(new LoginResponse(expiresAt, user.Role.ToString(), user.Student?.Id,
             user.Student?.FullName ?? user.Username));
     }
 

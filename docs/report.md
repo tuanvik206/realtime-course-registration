@@ -2,7 +2,7 @@
 
 ## Tóm tắt
 
-Dự án hiện thực cổng đăng ký học phần với Blazor WebAssembly, REST API, gRPC capacity service, PostgreSQL, RabbitMQ Outbox, SignalR và Audit Worker. Registration.Api xác thực người dùng và lấy student ID từ JWT. CourseCapacity.Service là nơi duy nhất khóa lớp, cập nhật số đăng ký và ghi sự kiện Outbox trong cùng transaction.
+Dự án hiện thực cổng đăng ký học phần với Blazor WebAssembly, REST API, gRPC capacity service, PostgreSQL, RabbitMQ Outbox, SignalR và Audit Worker. Registration.Api xác thực theo vai trò và lấy student ID từ claim đã ký. Phiên được lưu bằng cookie `HttpOnly`; token không được đưa vào JSON phản hồi đăng nhập. CourseCapacity.Service là nơi duy nhất khóa lớp, cập nhật số đăng ký và ghi sự kiện Outbox trong cùng transaction.
 
 ## Kiến trúc và bất biến
 
@@ -10,24 +10,27 @@ Sơ đồ, luồng đăng ký và ranh giới dữ liệu nằm tại [architect
 
 ## Phần đã triển khai
 
-- REST đọc lớp, đăng ký/hủy, summary/lịch/lịch sử, JWT và role/ownership.
+- REST đọc lớp, đăng ký/hủy, summary/lịch/lịch sử, cookie/JWT và role/ownership.
 - gRPC đọc lớp/sinh viên, giữ/trả chỗ và các mutation quản trị lớp.
 - PostgreSQL models/migrations/seed, RabbitMQ fan-out, Outbox relay, SignalR Hub, Audit Worker.
-- Giao diện sinh viên và admin responsive; các màn admin gọi API thật.
+- Giao diện sinh viên và admin responsive; các màn admin gọi API thật. Giao diện mới theo phong cách Kiaalap education template.
 - Dockerfiles, Compose và health endpoints.
 
-## Kết quả kiểm thử
+## Kết quả xác minh — 06-12-2026
 
-Trước khi gỡ test files theo yêu cầu, Release build pass với 0 warning/0 error và 16 unit tests pass. GitHub Actions run 45560049139 pass với PostgreSQL metadata/concurrency integration, Compose config và image build. Bản hiện tại đã bỏ test source và CI workflow; Release build sau cleanup tiếp tục pass với 0 warning/0 error. Compose runtime, hai trình duyệt, failure injection, audit end-to-end và p95 chưa xác minh vì Docker Engine local không khả dụng. Xem [progress.md](progress.md) để biết trạng thái hiện tại.
+- Release build toàn solution hoàn tất với 0 cảnh báo và 0 lỗi.
+- Docker Compose có 7 container ở trạng thái healthy; giao diện và `/api/health/ready` trả HTTP 200.
+- Đăng nhập student/admin trả HTTP 200; phiên cookie đọc được `/api/auth/me`.
+- Các yêu cầu GET kiểm tra lớp, chi tiết lớp, đăng ký, summary, lịch, môn học, danh sách lớp/sinh viên, audit log và thống kê quản trị đều trả dữ liệu. Kiểm tra này không tạo hoặc hủy đăng ký.
+- Trước khi gỡ test files theo yêu cầu, bản cũ có 16 unit tests pass và GitHub Actions run 45560049139 pass. Repository hiện không còn test project hay GitHub Actions workflow; kết quả lịch sử không xác minh các thay đổi mới.
 
 ## Giới hạn đã biết
 
-- Container stack chưa chạy được trên máy này. PostgreSQL concurrency đã được kiểm tra bằng GitHub Actions trước khi người dùng yêu cầu xóa test files.
-- Chưa đo latency hoặc tải; không tuyên bố đạt mục tiêu p95.
-- Token giữ trong bộ nhớ trình duyệt, nên refresh trang yêu cầu đăng nhập lại.
-- Mật khẩu demo là cấu hình local; cần thay đổi trước khi dùng ngoài demo.
+- Chưa đo tải/latency, kiểm thử nhiều trình duyệt realtime hoặc failure injection; không tuyên bố đạt mục tiêu p95.
+- Seed account là tài khoản demo. Chưa có đăng ký công khai hoặc quy trình quên/đặt lại mật khẩu; cần tích hợp quy trình cấp tài khoản của tổ chức trước khi dùng cho sinh viên thật.
+- Trước khi triển khai công khai, cần HTTPS/domain, thay secrets và mật khẩu demo, tắt demo seed, và kiểm tra kế hoạch backup/restore.
 - Hạn mức tín chỉ và phát hiện trùng lịch không thuộc nghiệp vụ đã bật.
 
 ## Bằng chứng cần bổ sung khi nghiệm thu
 
-Ảnh chụp ứng dụng đang chạy, health state, hai browser realtime, RabbitMQ queues, audit record, recovery log và `git log` thật. Không thay thế các bằng chứng này bằng ảnh hoặc số liệu dựng sẵn.
+Có thể bổ sung ảnh chụp ứng dụng, health state, hai trình duyệt realtime, RabbitMQ queues, audit record, concurrency output, recovery log và `git log` khi nghiệm thu. Không thay thế các bằng chứng này bằng ảnh hoặc số liệu dựng sẵn.

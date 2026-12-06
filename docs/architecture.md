@@ -35,7 +35,7 @@ Nginx chạy trong container Student.Web, phục vụ static assets và proxy AP
 
 ## Luồng đăng ký
 
-1. Browser gửi POST `/api/registrations` với JWT và `Idempotency-Key`.
+1. Browser gửi POST `/api/registrations`; cookie `courseflow.auth` mang JWT và request kèm `Idempotency-Key`.
 2. Registration.Api lấy `student_id` từ token, gọi `ReserveSeat` qua gRPC.
 3. CourseCapacity.Service khóa row lớp, kiểm tra trùng/sức chứa, cập nhật enrollment/count/version, ghi operation outcome và Outbox trong cùng transaction.
 4. API trả kết quả sau commit, không chờ RabbitMQ.
@@ -52,4 +52,4 @@ Delivery là **at-least-once**; không tuyên bố exactly-once. Outbox và subs
 
 ## Công nghệ
 
-Các project target `net10.0`. Web UI là Blazor WebAssembly standalone. Phiên bản .NET packages được pin tập trung trong [`Directory.Packages.props`](../Directory.Packages.props); SDK và container images cũng dùng phiên bản cụ thể trong `global.json` và `docker-compose.yml`. Release restore/build đã xác minh package set trong môi trường hiện tại. Compose image build/runtime vẫn cần Docker Engine để kiểm chứng.
+Các project target `net10.0`. Web UI là Blazor WebAssembly standalone. Phiên bản .NET packages được pin tập trung trong [`Directory.Packages.props`](../Directory.Packages.props); SDK và container images cũng dùng phiên bản cụ thể trong `global.json` và `docker-compose.yml`. Release build và Docker Compose image/runtime đã được xác minh ngày 2026-12-06; chi tiết nằm trong [report.md](report.md) và [progress.md](progress.md).

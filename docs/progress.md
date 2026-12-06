@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Ngày cập nhật: 2026-12-03 (Asia/Ho_Chi_Minh)
+Ngày cập nhật: 2026-12-06 (Asia/Ho_Chi_Minh)
 
 ## Phạm vi
 
@@ -10,7 +10,7 @@ Theo yêu cầu người dùng, repository đã gỡ test projects, test plan, .
 
 ## Hoàn thiện gần đây
 
-- Nhánh `main` trước lần cập nhật này ở `2ba0678` (`docs: record demo session restore verification`, 2026-12-03).
+- Giao diện dùng design system CourseFlow/Kiaalap cho các màn sinh viên và quản trị; sidebar hỗ trợ thu gọn và bố cục responsive.
 - Đăng nhập khôi phục phiên qua cookie HttpOnly sau khi tải lại trang. Tùy chọn ghi nhớ chỉ lưu tên tài khoản; ứng dụng không lưu mật khẩu.
 - Lỗi dispose SignalR khi rời trang lớp đã được sửa và kiểm tra chuyển từ `/courses` sang `/dashboard`.
 - Các danh sách lớp, môn học, sinh viên, đăng ký và audit dùng chung điều khiển phân trang có nhãn hỗ trợ accessibility.
@@ -20,14 +20,16 @@ Theo yêu cầu người dùng, repository đã gỡ test projects, test plan, .
 - Trang 404 và lỗi render có hướng dẫn tiếng Việt; menu mobile có đủ mục cho sinh viên và quản trị.
 - Luồng đăng ký sinh viên có trang xác nhận riêng tại `/courses/{id}/register`; danh sách và chi tiết lớp dẫn sang trang này, nơi kiểm tra đăng ký hiện có và sức chứa trước khi xác nhận.
 - Workflow GitHub Actions lịch sử pass trên `59a39ee`, gồm build, tests, PostgreSQL concurrency, Compose config và image build. Workflow đã được gỡ theo yêu cầu.
+- JSON phản hồi đăng nhập không còn trả JWT; JWT chỉ được đặt trong cookie `HttpOnly`, còn giao diện chỉ nhận thông tin phiên cần thiết.
+- README, báo cáo đồ án và trạng thái triển khai đã được đồng bộ với cách cài đặt, giao diện và trạng thái runtime hiện tại.
 
 ## Kiểm tra môi trường hiện tại
 
-- Release build toàn solution sau đợt cập nhật này thành công, 0 cảnh báo và 0 lỗi.
-- Docker Desktop đã khởi động lại ngày 2026-12-03; `docker compose up --build -d` hoàn tất và cả bảy service đều healthy. `http://localhost:3000/` và `/api/health/ready` trả HTTP 200; POST `/api/auth/login` trả HTTP 401 với thông tin đăng nhập thử sai, xác nhận endpoint nhận POST. Đăng nhập tài khoản demo `student1` và GET `/api/auth/me` trong cùng cookie session đều trả HTTP 200; vai trò trả về là Student.
+- Release build toàn solution thành công, 0 cảnh báo và 0 lỗi.
+- Ngày 2026-12-06, `docker compose up --build -d` hoàn tất và cả bảy container đều healthy. `http://localhost:3000/` và `/api/health/ready` trả HTTP 200.
+- Đăng nhập demo student/admin và GET `/api/auth/me` qua cùng cookie session đều trả HTTP 200. Đọc thành công danh sách/chi tiết lớp, registrations, summary, lịch, subjects, admin students/classes/audit và statistics. Chỉ chạy GET sau đăng nhập; không tạo hoặc hủy dữ liệu.
+- Chưa xác minh tải, nhiều trình duyệt realtime, recovery/failure injection hoặc triển khai HTTPS/domain.
 
 ## GitHub
 
-Repository: https://github.com/tuanvik206/realtime-course-registration
-
-Các thay đổi được đẩy lên nhánh `main` bằng commit thực tế. Sandbox không cho lưu remote vào `.git/config`; checkout chính có thể tiếp tục dùng URL trực tiếp khi push.
+Repository: https://github.com/tuanvik206/realtime-course-registration. Xem lịch sử commit thực tế bằng `git log --oneline`; chỉ tính là bằng chứng nộp khi commit đã xuất hiện trên remote `main`.
