@@ -4,7 +4,7 @@
 @inject ApiClient Api
 
 <PageTitle>Quản trị · CourseFlow</PageTitle>
-<div class="page-heading"><div><span class="eyebrow">KHU VỰC QUẢN TRỊ</span><h1>Tổng quan hệ thống</h1><p class="muted">Số liệu hiện hành từ hồ sơ sinh viên và dịch vụ sức chứa.</p></div></div>
+<div class="page-heading"><div><span class="eyebrow">KHU VỰC QUẢN TRỊ</span><h1>Tổng quan hệ thống</h1><p class="muted">Theo dõi sinh viên, lớp học phần và tình hình đăng ký.</p></div><span class="term-chip"><span class="status-dot"></span> Dữ liệu trực tiếp</span></div>
 <nav class="admin-nav" aria-label="Quản trị">
     <a href="/admin/subjects">Môn học</a><a href="/admin/courses">Lớp học phần</a>
     <a href="/admin/students">Sinh viên</a><a href="/admin/audit-logs">Audit log</a>
@@ -19,7 +19,7 @@ else if (_error is not null)
 }
 else if (_stats is not null)
 {
-    <section class="stat-grid">
+    <section class="stat-grid admin-stat-grid dashboard-grid grid-cols-4">
         <article class="stat-card"><span class="stat-label">Sinh viên</span><strong>@_stats.TotalStudents</strong><small>Hồ sơ đang lưu</small></article>
         <article class="stat-card"><span class="stat-label">Lớp học phần</span><strong>@_stats.TotalCourses</strong><small>Trong danh mục</small></article>
         <article class="stat-card"><span class="stat-label">Lượt đăng ký hiệu lực</span><strong>@_stats.ActiveRegistrations</strong><small>Từ capacity service</small></article>

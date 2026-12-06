@@ -1,10 +1,11 @@
 @page "/dashboard"
 @attribute [UiAuthorize("Student")]
 @inject ApiClient Api
+@inject ClientSessionStore Auth
 
 <PageTitle>Tổng quan · CourseFlow</PageTitle>
 <div class="page-heading">
-    <div><span class="eyebrow">TỔNG QUAN</span><h1>Chào bạn 👋</h1><p class="muted">Theo dõi nhanh các học phần trong học kỳ hiện tại.</p></div>
+    <div><span class="eyebrow">CỔNG SINH VIÊN</span><h1>Chào @Auth.Session?.DisplayName 👋</h1><p class="muted">Theo dõi nhanh học phần, tín chỉ và lịch học của bạn trong học kỳ này.</p></div>
     <a class="button button-primary" href="/courses">Tìm lớp học <span>→</span></a>
 </div>
 @if (_loading)
@@ -17,7 +18,7 @@ else if (_error is not null)
 }
 else if (_summary is not null)
 {
-    <section class="stat-grid">
+    <section class="stat-grid dashboard-grid grid-cols-3">
         <article class="stat-card"><span class="stat-icon blue">▤</span><span class="stat-label">Học phần đang học</span><strong>@_summary.TotalActiveRegistrations</strong><small>Đăng ký còn hiệu lực</small></article>
         <article class="stat-card"><span class="stat-icon green">◈</span><span class="stat-label">Tổng số tín chỉ</span><strong>@_summary.TotalCredits</strong><small>Tính trên toàn bộ đăng ký</small></article>
         <article class="stat-card"><span class="stat-icon amber">◷</span><span class="stat-label">Trạng thái dữ liệu</span><strong class="stat-word">Đã cập nhật</strong><small>Số liệu lấy từ hệ thống</small></article>

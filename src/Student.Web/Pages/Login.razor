@@ -7,20 +7,15 @@
 
 <PageTitle>Đăng nhập · CourseFlow</PageTitle>
 <div class="login-layout">
-    <section class="login-story">
-        <a class="brand brand-on-dark" href="/"><span class="brand-mark">CR</span><span>Course<span class="brand-light">Flow</span></span></a>
-        <div class="story-copy">
-            <span class="eyebrow">CỔNG ĐĂNG KÝ HỌC PHẦN</span>
-            <h1>Chủ động chọn<br /><span>lớp học phù hợp.</span></h1>
-            <p>Tra cứu lớp học phần, theo dõi chỗ trống và quản lý thời khóa biểu trong một nơi.</p>
-        </div>
-        <div class="story-footer">© 2026 · Hệ thống đăng ký học phần thời gian thực</div>
-    </section>
-    <section class="login-form-wrap">
+    <section class="login-form-wrap" aria-labelledby="login-title">
         <div class="login-card">
-            <span class="eyebrow">CHÀO MỪNG TRỞ LẠI</span>
-            <h2>Đăng nhập</h2>
-            <p class="muted">Dùng tài khoản được cấp để tiếp tục.</p>
+            <a class="login-brand" href="/" aria-label="CourseFlow - trang chủ">
+                <span class="login-brand-mark">CR</span>
+                <span><strong>CourseFlow</strong><small>ĐĂNG KÝ HỌC PHẦN</small></span>
+            </a>
+            <span class="eyebrow">CỔNG SINH VIÊN & QUẢN TRỊ</span>
+            <h2 id="login-title">Chào mừng trở lại</h2>
+            <p class="muted">Đăng nhập để quản lý học phần và lịch học của bạn.</p>
             @if (!string.IsNullOrWhiteSpace(_error))
             {
                 <div class="notice notice-error" role="alert">@_error</div>
@@ -29,7 +24,7 @@
                 <DataAnnotationsValidator />
                 <div class="form-field">
                     <label for="username">Tên đăng nhập</label>
-                    <InputText id="username" name="username" class="form-control" @bind-Value="_model.Username" autocomplete="username" placeholder="Ví dụ: student1" />
+                    <InputText id="username" name="username" class="form-control" @bind-Value="_model.Username" autocomplete="username" placeholder="Nhập tên đăng nhập" />
                     <ValidationMessage For="() => _model.Username" />
                 </div>
                 <div class="form-field">
@@ -38,17 +33,16 @@
                     <ValidationMessage For="() => _model.Password" />
                 </div>
                 <div class="remember-row">
-                    <InputCheckbox id="remember-account" class="remember-checkbox" @bind-Value="_rememberAccount" />
-                    <label for="remember-account">Ghi nhớ tài khoản</label>
+                    <label class="remember-label" for="remember-account"><InputCheckbox id="remember-account" class="remember-checkbox" @bind-Value="_rememberAccount" /> <span>Ghi nhớ tài khoản</span></label>
                 </div>
                 <button class="button button-primary button-wide" type="submit" disabled="@_busy">
-                    @(_busy ? "Đang đăng nhập..." : "Đăng nhập")
-                    @if (!_busy) { <span aria-hidden="true">→</span> }
+                    @(_busy ? "Đang đăng nhập..." : "Đăng nhập vào hệ thống")
                 </button>
             </EditForm>
-            <p class="login-help">Tài khoản demo được tạo bởi cấu hình môi trường của dự án. Trình duyệt có thể đề xuất lưu mật khẩu sau khi đăng nhập.</p>
+            <p class="login-help">Tài khoản được cấp bởi nhà trường. Trình duyệt có thể đề xuất lưu mật khẩu sau khi đăng nhập.</p>
         </div>
     </section>
+    <p class="story-footer">© 2026 CourseFlow · Hệ thống đăng ký học phần thời gian thực</p>
 </div>
 
 @code {

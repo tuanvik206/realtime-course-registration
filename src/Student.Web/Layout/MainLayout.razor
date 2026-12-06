@@ -5,57 +5,76 @@
 @inject NavigationManager Navigation
 @inject Microsoft.JSInterop.IJSRuntime JS
 
-<div class="app-shell @(_sidebarCollapsed ? "sidebar-collapsed" : string.Empty) @(_mobileSidebarOpen ? "mobile-sidebar-open" : string.Empty)">
+<div class="portal-shell @(_sidebarCollapsed ? "sidebar-collapsed" : string.Empty) @(_mobileSidebarOpen ? "mobile-sidebar-open" : string.Empty)">
     @if (Auth.IsAuthenticated && Auth.Session is not null)
     {
         @if (_mobileSidebarOpen)
         {
-            <button class="sidebar-backdrop" type="button" aria-label="Đóng thanh điều hướng" @onclick="CloseMobileSidebar"></button>
+            <button class="sidebar-overlay active" type="button" aria-label="Đóng điều hướng" @onclick="CloseMobileSidebar"></button>
         }
-        <aside class="sidebar">
-            <div class="sidebar-brand-row">
-                <a class="brand" href="@(Auth.Session.Role == "Admin" ? "/admin" : "/dashboard")" aria-label="CourseFlow - về tổng quan">
-                    <span class="brand-mark">CR</span>
-                    <span class="brand-copy">Course<span class="brand-light">Flow</span><small>Đăng ký học phần</small></span>
+        <aside id="sidebar" class="sidebar @(_sidebarCollapsed ? "collapsed" : string.Empty) @(_mobileSidebarOpen ? "active" : string.Empty)">
+            <div class="sidebar-header">
+                <a class="sidebar-brand" href="@(Auth.Session.Role == "Admin" ? "/admin" : "/dashboard")" aria-label="CourseFlow - trang chính">
+                    <h5>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 9 9-5 9 5-9 5-9-5Z"/><path d="M7 11.5V16c3.3 2.4 6.7 2.4 10 0v-4.5M21 9v6"/></svg>
+                        <span>CourseFlow</span>
+                    </h5>
                 </a>
-                <button class="icon-button sidebar-toggle desktop-sidebar-toggle" type="button"
-                        aria-label="@(_sidebarCollapsed ? "Mở rộng thanh điều hướng" : "Thu gọn thanh điều hướng")"
-                        aria-expanded="@(!_sidebarCollapsed)"
-                        title="@(_sidebarCollapsed ? "Mở rộng thanh điều hướng" : "Thu gọn thanh điều hướng")"
-                        @onclick="ToggleSidebarAsync">
-                    <span aria-hidden="true">@(_sidebarCollapsed ? "›" : "‹")</span>
-                </button>
+                <span class="sidebar-subtitle">ĐĂNG KÝ HỌC PHẦN</span>
             </div>
             <NavMenu />
-            <div class="sidebar-profile">
-                <div class="avatar">@Initials(Auth.Session.DisplayName)</div>
-                <div class="profile-copy"><strong>@Auth.Session.DisplayName</strong><small>@Auth.Session.Role</small></div>
-                <button class="icon-button" title="Đăng xuất" @onclick="SignOut">↗</button>
+            <div class="sidebar-account">
+                <a class="sidebar-profile-link" href="/profile" title="Hồ sơ của tôi">
+                    <span class="user-avatar">@Initials(Auth.Session.DisplayName)</span>
+                    <span class="sidebar-account-copy"><strong>@Auth.Session.DisplayName</strong><small>@RoleLabel(Auth.Session.Role)</small></span>
+                </a>
+                <button class="sidebar-account-logout" type="button" title="Đăng xuất" aria-label="Đăng xuất" @onclick="SignOut">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+                </button>
             </div>
         </aside>
     }
-    <main class="main-content">
-        <header class="mobile-header">
-            @if (Auth.IsAuthenticated)
-            {
-                <button class="icon-button mobile-menu-toggle" type="button"
-                        aria-label="@(_mobileSidebarOpen ? "Đóng menu" : "Mở menu")"
-                        aria-expanded="@_mobileSidebarOpen"
-                        title="@(_mobileSidebarOpen ? "Đóng menu" : "Mở menu")"
-                        @onclick="ToggleMobileSidebar">
-                    <span aria-hidden="true">@(_mobileSidebarOpen ? "×" : "☰")</span>
+
+    <div class="main-wrapper @(_sidebarCollapsed ? "full-width" : string.Empty)">
+        @if (Auth.IsAuthenticated)
+        {
+            <header class="navbar top-navbar">
+                <button class="hamburger-menu desktop-navigation-toggle" type="button"
+                        aria-label="@(_sidebarCollapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên")"
+                        aria-expanded="@(!_sidebarCollapsed)" title="@(_sidebarCollapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên")"
+                        @onclick="ToggleSidebarAsync">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M9 6v12"/></svg>
                 </button>
-            }
-            <a class="brand compact" href="@(Auth.Session?.Role == "Admin" ? "/admin" : "/dashboard")">
-                <span class="brand-mark">CR</span><span>CourseFlow</span>
-            </a>
-            @if (Auth.IsAuthenticated)
-            {
-                <button class="button button-quiet" @onclick="SignOut">Đăng xuất</button>
-            }
-        </header>
-        <article class="page-content">@Body</article>
-    </main>
+                <button class="hamburger-menu mobile-navigation-toggle" type="button"
+                        aria-label="@(_mobileSidebarOpen ? "Đóng menu" : "Mở menu")"
+                        aria-expanded="@_mobileSidebarOpen" title="@(_mobileSidebarOpen ? "Đóng menu" : "Mở menu")"
+                        @onclick="ToggleMobileSidebar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                <a class="navbar-brand mobile-brand" href="@(Auth.Session?.Role == "Admin" ? "/admin" : "/dashboard")">CourseFlow</a>
+                <nav class="header-breadcrumb" aria-label="Vị trí hiện tại">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="@(Auth.Session?.Role == "Admin" ? "/admin" : "/dashboard")">CourseFlow</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">@(Auth.Session?.Role == "Admin" ? "Quản trị hệ thống" : "Cổng sinh viên")</li>
+                    </ol>
+                </nav>
+                <div class="topbar-actions">
+                    <span class="topbar-user"><span class="topbar-avatar">@Initials(Auth.Session?.DisplayName)</span><span>@Auth.Session?.DisplayName</span></span>
+                    <button class="button button-secondary topbar-logout" type="button" @onclick="SignOut">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+                        <span>Đăng xuất</span>
+                    </button>
+                </div>
+            </header>
+        }
+        <main id="main-content" class="dashboard-content">
+            <div class="container-fluid">@Body</div>
+        </main>
+        @if (Auth.IsAuthenticated)
+        {
+            <footer class="dashboard-footer"><span>CourseFlow</span><span>Hệ thống đăng ký học phần thời gian thực</span></footer>
+        }
+    </div>
 </div>
 
 @code {
@@ -114,6 +133,8 @@
         Auth.SignOut();
         Navigation.NavigateTo("/login", forceLoad: false);
     }
+
+    private static string RoleLabel(string? role) => role == "Admin" ? "Quản trị viên" : "Sinh viên";
 
     private static string Initials(string? value)
     {

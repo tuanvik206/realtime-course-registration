@@ -1,23 +1,36 @@
 @inject ClientSessionStore Auth
 
-<nav class="side-nav" aria-label="Điều hướng chính">
+<nav class="sidebar-nav" aria-label="Điều hướng chính">
     @if (Auth.Session?.Role == "Admin")
     {
-        <span class="nav-caption nav-caption-spaced">QUẢN TRỊ</span>
-        <NavLink class="nav-link" href="/admin" Match="NavLinkMatch.All" title="Tổng quan"><span class="nav-icon" aria-hidden="true">▥</span><span class="nav-label">Tổng quan</span></NavLink>
-        <NavLink class="nav-link" href="/admin/subjects" title="Môn học"><span class="nav-icon" aria-hidden="true">◈</span><span class="nav-label">Môn học</span></NavLink>
-        <NavLink class="nav-link" href="/admin/courses" title="Lớp học phần"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Lớp học phần</span></NavLink>
-        <NavLink class="nav-link" href="/admin/students" title="Sinh viên"><span class="nav-icon" aria-hidden="true">♙</span><span class="nav-label">Sinh viên</span></NavLink>
-        <NavLink class="nav-link" href="/admin/audit-logs" title="Audit log"><span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label">Audit log</span></NavLink>
+        <div class="menu-section">
+            <div class="menu-section-title">QUẢN TRỊ</div>
+            <ul class="nav flex-column">
+                <li class="nav-item"><NavLink class="nav-link" href="/admin" Match="NavLinkMatch.All" title="Tổng quan"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg><span>Tổng quan</span></NavLink></li>
+                <li class="nav-item"><NavLink class="nav-link" href="/admin/subjects" title="Môn học"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg><span>Môn học</span></NavLink></li>
+                <li class="nav-item"><NavLink class="nav-link" href="/admin/courses" title="Lớp học phần"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Lớp học phần</span></NavLink></li>
+                <li class="nav-item"><NavLink class="nav-link" href="/admin/students" title="Sinh viên"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 0 1 0 5.8M18 14c1.8.9 3 2.8 3 5"/></svg><span>Sinh viên</span></NavLink></li>
+                <li class="nav-item"><NavLink class="nav-link" href="/admin/audit-logs" title="Nhật ký hệ thống"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 4h11v17H5V7z"/><path d="M8 4V2h8v2M9 11h6M9 15h6"/></svg><span>Nhật ký hệ thống</span></NavLink></li>
+            </ul>
+        </div>
     }
     else
     {
-        <span class="nav-caption">CỔNG SINH VIÊN</span>
-        <NavLink class="nav-link" href="/dashboard" title="Tổng quan"><span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-label">Tổng quan</span></NavLink>
-        <NavLink class="nav-link" href="/courses" title="Danh sách lớp"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Danh sách lớp</span></NavLink>
-        <NavLink class="nav-link" href="/my-registrations" title="Học phần của tôi"><span class="nav-icon" aria-hidden="true">✓</span><span class="nav-label">Học phần của tôi</span></NavLink>
-        <NavLink class="nav-link" href="/schedule" title="Thời khóa biểu"><span class="nav-icon" aria-hidden="true">▦</span><span class="nav-label">Thời khóa biểu</span></NavLink>
-        <NavLink class="nav-link" href="/history" title="Lịch sử đăng ký"><span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label">Lịch sử đăng ký</span></NavLink>
+        <div class="menu-section">
+            <div class="menu-section-title">CỔNG SINH VIÊN</div>
+            <ul class="nav flex-column">
+                <li class="nav-item"><NavLink class="nav-link" href="/dashboard" Match="NavLinkMatch.All" title="Tổng quan"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg><span>Tổng quan</span></NavLink></li>
+                <li class="nav-item"><NavLink class="nav-link" href="/courses" title="Danh sách lớp"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20M8 7h8"/></svg><span>Danh sách lớp</span></NavLink></li>
+                <li class="nav-item"><NavLink class="nav-link" href="/my-registrations" Match="NavLinkMatch.Prefix" title="Học phần của tôi"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/></svg><span>Học phần của tôi</span></NavLink></li>
+                <li class="nav-item"><NavLink class="nav-link" href="/schedule" title="Thời khóa biểu"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h2M14 14h2M8 17h2"/></svg><span>Thời khóa biểu</span></NavLink></li>
+                <li class="nav-item"><NavLink class="nav-link" href="/history" title="Lịch sử đăng ký"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>Lịch sử đăng ký</span></NavLink></li>
+            </ul>
+        </div>
     }
-    <NavLink class="nav-link" href="/profile" title="Hồ sơ"><span class="nav-icon" aria-hidden="true">♙</span><span class="nav-label">Hồ sơ</span></NavLink>
+    <div class="menu-section menu-section-account">
+        <div class="menu-section-title">TÀI KHOẢN</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><NavLink class="nav-link" href="/profile" title="Hồ sơ"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Hồ sơ</span></NavLink></li>
+        </ul>
+    </div>
 </nav>
