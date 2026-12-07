@@ -445,15 +445,18 @@ a { color: inherit; text-decoration: none; }
     .panel-heading { align-items: flex-start; flex-direction: column; }
     .profile-card dl { grid-template-columns: 1fr; gap: 5px; }
     .profile-card dd { margin-bottom: 9px; }
-    .login-layout { display: block; min-height: 100vh; min-height: 100svh; background: #f7f8fc; }
+    .login-layout { display: block; width: 100%; max-width: 100vw; min-height: 100vh; min-height: 100svh; overflow-x: clip; background: #f7f8fc; }
     .login-showcase { display: none; }
-    .login-panel { min-height: 100vh; min-height: 100svh; justify-content: center; padding: 30px 24px 20px; }
-    .login-card { width: min(100%, 460px); }
+    .login-panel { width: 100vw; max-width: 100vw; box-sizing: border-box; min-height: 100vh; min-height: 100svh; align-items: stretch; justify-content: center; padding: 30px 24px 20px; }
+    .login-card { width: min(calc(100vw - 48px), 460px); max-width: 100%; min-width: 0; margin-inline: auto; }
+    .login-heading p { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+    .login-input-wrap { width: 100%; min-width: 0; }
+    .login-input-wrap .form-control { min-width: 0; }
     .login-brand-mobile { display: inline-flex; margin-bottom: 36px; color: #26354a; }
     .login-brand-mobile:hover { color: #26354a; }
     .login-brand-mobile .login-brand-mark { border-color: transparent; box-shadow: 0 7px 16px rgb(91 99 223 / 23%); }
     .login-brand-mobile small { color: #818c9a; }
-    .login-panel-footer { width: min(100%, 460px); margin-top: 32px; padding-top: 0; }
+    .login-panel-footer { width: min(calc(100vw - 48px), 460px); max-width: 100%; margin: 32px auto 0; padding-top: 0; }
 }
 @media (max-width: 480px) {
     .stat-grid, .course-grid, .registration-facts, .admin-form-grid { grid-template-columns: 1fr; }
@@ -468,10 +471,11 @@ a { color: inherit; text-decoration: none; }
     .registration-facts { grid-template-columns: 1fr; }
     .dashboard-footer { flex-direction: column; gap: 1px; }
     .login-panel { padding: 23px 20px 18px; }
+    .login-card { width: min(calc(100vw - 40px), 460px); }
     .login-brand-mobile { margin-bottom: 31px; }
     .login-heading { margin-bottom: 25px; }
     .login-support { margin-top: 22px; }
-    .login-panel-footer { flex-direction: column; gap: 8px; margin-top: 26px; }
+    .login-panel-footer { width: min(calc(100vw - 40px), 460px); flex-direction: column; gap: 8px; margin-top: 26px; }
 }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
