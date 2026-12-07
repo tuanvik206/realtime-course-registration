@@ -3,27 +3,136 @@
 @inject ApiClient Api
 
 <PageTitle>Hồ sơ · CourseFlow</PageTitle>
-<div class="page-heading"><div><span class="eyebrow">TÀI KHOẢN</span><h1>Hồ sơ của tôi</h1><p class="muted">Thông tin phiên đăng nhập hiện tại.</p></div></div>
-@if (_loading) { <div class="loading">Đang tải hồ sơ...</div> }
-else if (_error is not null) { <div class="notice notice-error">@_error</div> }
-else if (_profile is not null)
-{
-    <section class="content-panel profile-card">
-        <div class="avatar profile-avatar">@Initials(_profile.DisplayName)</div>
-        <div><span class="eyebrow">HỌ TÊN HIỂN THỊ</span><h2>@_profile.DisplayName</h2></div>
-        <dl><dt>Tên đăng nhập</dt><dd>@_profile.Username</dd><dt>Vai trò</dt><dd>@_profile.Role</dd>@if (_profile.StudentId.HasValue) { <dt>Mã hồ sơ sinh viên</dt><dd>@_profile.StudentId</dd> }</dl>
-    </section>
-}
+<div class="profile-page">
+    <header class="page-heading profile-page-heading">
+        <div>
+            <span class="eyebrow">TÀI KHOẢN</span>
+            <h1>Hồ sơ của tôi</h1>
+            <p class="muted">Xem thông tin tài khoản và phiên đăng nhập hiện tại.</p>
+        </div>
+    </header>
+
+    @if (_loading)
+    {
+        <div class="loading profile-loading" role="status">Đang tải hồ sơ...</div>
+    }
+    else if (_error is not null)
+    {
+        <section class="content-panel profile-error" role="alert">
+            <span class="profile-error-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7" /><path d="M12 8v4m0 4h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+            </span>
+            <div><h2>Chưa thể tải hồ sơ</h2><p>@_error</p></div>
+            <button class="button button-secondary" type="button" @onclick="LoadProfileAsync">Thử lại</button>
+        </section>
+    }
+    else if (_profile is not null)
+    {
+        var isAdmin = string.Equals(_profile.Role, "Admin", StringComparison.OrdinalIgnoreCase);
+
+        <div class="profile-layout">
+            <section class="profile-identity-card" aria-labelledby="profile-identity-title">
+                <div class="profile-identity-pattern" aria-hidden="true"></div>
+                <span class="profile-account-label">COURSEFLOW ACCOUNT</span>
+                <div class="profile-identity-main">
+                    <div class="profile-avatar" aria-hidden="true">@Initials(_profile.DisplayName)</div>
+                    <div class="profile-identity-copy">
+                        <span class="profile-active-status"><i></i> Đang hoạt động</span>
+                        <h2 id="profile-identity-title">@DisplayName</h2>
+                        <p>@RoleLabel(_profile.Role)</p>
+                    </div>
+                </div>
+                <div class="profile-identity-divider"></div>
+                <p class="profile-identity-note">Tài khoản của bạn đã sẵn sàng để sử dụng các chức năng @AccountArea.</p>
+                <a class="profile-home-link" href="@(isAdmin ? "/admin" : "/dashboard")">
+                    <span>@(isAdmin ? "Mở trang quản trị" : "Về tổng quan học tập")</span>
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </a>
+            </section>
+
+            <div class="profile-content-stack">
+                <section class="content-panel profile-details-panel" aria-labelledby="profile-details-title">
+                    <header class="profile-section-heading">
+                        <span class="profile-section-icon profile-section-icon-blue" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.7" /><path d="M5 20c.45-3.25 2.75-5 7-5s6.55 1.75 7 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+                        </span>
+                        <div><span class="eyebrow">THÔNG TIN CƠ BẢN</span><h2 id="profile-details-title">Thông tin tài khoản</h2></div>
+                    </header>
+                    <dl class="profile-info-grid">
+                        <div class="profile-info-item"><dt>Họ tên hiển thị</dt><dd>@DisplayName</dd></div>
+                        <div class="profile-info-item"><dt>Tên đăng nhập</dt><dd>@_profile.Username</dd></div>
+                        <div class="profile-info-item"><dt>Vai trò</dt><dd><span class="profile-role-badge">@RoleLabel(_profile.Role)</span></dd></div>
+                    </dl>
+                    <div class="profile-managed-note">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 2.8 7.8 7 10 4.2-2.2 7-5.5 7-10V6l-7-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                        <span>Thông tin tài khoản được quản lý bởi nhà trường. Liên hệ quản trị viên nếu bạn cần cập nhật.</span>
+                    </div>
+                </section>
+
+                <section class="content-panel profile-session-panel" aria-labelledby="profile-session-title">
+                    <span class="profile-section-icon profile-section-icon-green" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="10" rx="2.5" stroke="currentColor" stroke-width="1.7" /><path d="M8 10V7.5a4 4 0 0 1 8 0V10m-4 4v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+                    </span>
+                    <div class="profile-session-copy">
+                        <span class="eyebrow">BẢO MẬT</span>
+                        <h2 id="profile-session-title">Phiên đăng nhập</h2>
+                        <p>Phiên hiện tại được bảo vệ và tự khôi phục khi tải lại trang.</p>
+                    </div>
+                    <span class="profile-session-status"><i></i> Đang hoạt động</span>
+                    <div class="profile-expiry"><span>Phiên hết hạn lúc</span><strong>@_profile.ExpiresAt.ToLocalTime().ToString("HH:mm · dd/MM/yyyy")</strong></div>
+                </section>
+            </div>
+        </div>
+    }
+</div>
+
 @code {
     private UserProfileDto? _profile;
     private bool _loading = true;
     private string? _error;
+
     protected override async Task OnInitializedAsync()
+        => await LoadProfileAsync();
+
+    private async Task LoadProfileAsync()
     {
-        try { _profile = await Api.GetProfileAsync(); }
-        catch (ApiException exception) { _error = exception.Message; }
-        catch (HttpRequestException) { _error = "Không kết nối được máy chủ."; }
-        finally { _loading = false; }
+        _loading = true;
+        _error = null;
+        try
+        {
+            _profile = await Api.GetProfileAsync();
+        }
+        catch (ApiException exception)
+        {
+            _error = exception.Message;
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Không kết nối được máy chủ.";
+        }
+        finally
+        {
+            _loading = false;
+        }
     }
-    private static string Initials(string name) => string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).TakeLast(2).Select(item => char.ToUpperInvariant(item[0])));
+
+    private string DisplayName => string.IsNullOrWhiteSpace(_profile?.DisplayName)
+        ? _profile?.Username ?? "Tài khoản CourseFlow"
+        : _profile.DisplayName;
+
+    private string AccountArea => string.Equals(_profile?.Role, "Admin", StringComparison.OrdinalIgnoreCase)
+        ? "quản trị hệ thống"
+        : "học tập";
+
+    private static string RoleLabel(string role) => string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase)
+        ? "Quản trị viên"
+        : "Sinh viên";
+
+    private static string Initials(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "CF";
+        return string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .TakeLast(2)
+            .Select(item => char.ToUpperInvariant(item[0])));
+    }
 }
