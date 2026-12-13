@@ -1,35 +1,23 @@
 # Trạng thái dự án
 
-Ngày cập nhật: 2026-12-06 (Asia/Ho_Chi_Minh)
+Ngày cập nhật: 2026-12-13 (Asia/Ho_Chi_Minh)
 
-## Phạm vi
+## Ứng dụng chính
 
-Repository gồm năm ứng dụng chạy độc lập và Shared.Contracts: giao diện Blazor, Registration API, gRPC Capacity service, Notification service và Audit worker. Tài liệu yêu cầu, kiến trúc, database, API, demo, báo cáo và hướng dẫn commit nằm trong `docs/`.
+Ứng dụng chính dùng React + Mantine tại `frontend/` và API ASP.NET Core MVC tại `backend/CourseRegistration.Api/`. API dùng PostgreSQL 16; Docker Compose chạy ba service: database, API và Nginx frontend. Các project legacy trong `src/` và `tests/` được loại khỏi Git; các tệp ignored còn sót tại máy local bị ACL Windows chặn xóa vật lý.
 
-Theo yêu cầu người dùng, repository đã gỡ test projects, test plan, .NET local tool manifest, GitHub Actions workflow và master plan tách rời. Kết quả CI trước khi gỡ vẫn có trong lịch sử GitHub; commit mới không tự chạy CI.
+Routes, DTO, màn hình và nghiệp vụ theo source đã tích hợp: đăng ký tài khoản Student, login JWT, quản lý môn/lớp, đăng ký tín chỉ theo học kỳ, kiểm tra lịch trùng và đăng ký trùng học phần, waitlist, lịch tuần, lịch thi, admin statistics/reports.
 
-## Hoàn thiện gần đây
+## Xác minh
 
-- Giao diện dùng design system CourseFlow/Kiaalap cho các màn sinh viên và quản trị; sidebar hỗ trợ thu gọn và bố cục responsive.
-- Đăng nhập khôi phục phiên qua cookie HttpOnly sau khi tải lại trang. Tùy chọn ghi nhớ chỉ lưu tên tài khoản; ứng dụng không lưu mật khẩu.
-- Lỗi dispose SignalR khi rời trang lớp đã được sửa và kiểm tra chuyển từ `/courses` sang `/dashboard`.
-- Các danh sách lớp, môn học, sinh viên, đăng ký và audit dùng chung điều khiển phân trang có nhãn hỗ trợ accessibility.
-- Tìm kiếm/lọc bắt đầu từ trang 1; khi số bản ghi thay đổi, giao diện tự tải trang cuối còn hợp lệ.
-- Đã rà các màn chính trên desktop 1440px và mobile 390px bằng preview mock API. Form lịch học của quản trị chuyển sang hai cột trên mobile; các ô nhập có nhãn cho trình đọc màn hình.
-- Trang gốc và đăng nhập khôi phục phiên cookie trước khi điều hướng; phiên đã có sẽ đi thẳng vào khu vực đúng vai trò.
-- Trang 404 và lỗi render có hướng dẫn tiếng Việt; menu mobile có đủ mục cho sinh viên và quản trị.
-- Luồng đăng ký sinh viên có trang xác nhận riêng tại `/courses/{id}/register`; danh sách và chi tiết lớp dẫn sang trang này, nơi kiểm tra đăng ký hiện có và sức chứa trước khi xác nhận.
-- Workflow GitHub Actions lịch sử pass trên `59a39ee`, gồm build, tests, PostgreSQL concurrency, Compose config và image build. Workflow đã được gỡ theo yêu cầu.
-- JSON phản hồi đăng nhập không còn trả JWT; JWT chỉ được đặt trong cookie `HttpOnly`, còn giao diện chỉ nhận thông tin phiên cần thiết.
-- README, báo cáo đồ án và trạng thái triển khai đã được đồng bộ với cách cài đặt, giao diện và trạng thái runtime hiện tại.
+- `npm run lint` và `npm run build` thành công; lint không còn cảnh báo. Gói JS lớn nhất là 408.01 kB; trang quản trị dashboard tải riêng.
+- API build Release thành công với 0 warning và 0 error. Output được chuyển sang `artifacts/backend-build/`.
+- `docker compose config --quiet` và cú pháp PowerShell của `scripts/run-api.ps1` hợp lệ.
+- Đã build và chạy lại API/frontend bằng Docker Compose; migration `AddExamScheduleToCourseSections` tự áp dụng khi API khởi động. PostgreSQL volume được giữ nguyên.
+- `http://localhost:3000/health` trả HTTP 200; `http://localhost:5064/health/ready` trả `ready`. Cả ba container database/API/frontend đều healthy.
+- Không chạy bộ test tự động.
+- `.gitignore` và `.dockerignore` loại các phần legacy `src/` và `tests/` khỏi các lần cập nhật repository và Docker build context.
 
-## Kiểm tra môi trường hiện tại
+## Tài liệu đề tài
 
-- Release build toàn solution thành công, 0 cảnh báo và 0 lỗi.
-- Ngày 2026-12-06, `docker compose up --build -d` hoàn tất và cả bảy container đều healthy. `http://localhost:3000/` và `/api/health/ready` trả HTTP 200.
-- Đăng nhập demo student/admin và GET `/api/auth/me` qua cùng cookie session đều trả HTTP 200. Đọc thành công danh sách/chi tiết lớp, registrations, summary, lịch, subjects, admin students/classes/audit và statistics. Chỉ chạy GET sau đăng nhập; không tạo hoặc hủy dữ liệu.
-- Chưa xác minh tải, nhiều trình duyệt realtime, recovery/failure injection hoặc triển khai HTTPS/domain.
-
-## GitHub
-
-Repository: https://github.com/tuanvik206/realtime-course-registration. Xem lịch sử commit thực tế bằng `git log --oneline`; chỉ tính là bằng chứng nộp khi commit đã xuất hiện trên remote `main`.
+Đề bài gốc mô tả kiến trúc gRPC/RabbitMQ/SignalR. Bản chính hiện dùng API đơn khối theo lựa chọn tích hợp mới nhất của người dùng.

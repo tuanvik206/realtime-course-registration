@@ -1,93 +1,68 @@
-# CourseFlow — Hệ thống đăng ký học phần
+# Course Registration System
 
-CourseFlow là ứng dụng đăng ký học phần thời gian thực, xây dựng bằng .NET 10, Blazor WebAssembly, PostgreSQL, gRPC, RabbitMQ và SignalR. Giao diện dùng chung một bố cục cho sinh viên và quản trị; quyền truy cập được điều khiển theo vai trò.
+Ứng dụng đăng ký học phần với giao diện React 19, Vite, Mantine, API ASP.NET Core .NET 10 và PostgreSQL 16. Frontend và API chính nằm ở `frontend/` và `backend/CourseRegistration.Api/`.
 
 ## Chức năng
 
-- Sinh viên xem lớp/môn học, đăng ký hoặc hủy lớp, xem học phần đã đăng ký, lịch học và lịch sử.
-- Sức chứa lớp được cập nhật đồng thời qua Capacity service; sự kiện cập nhật được phát tới giao diện qua SignalR.
-- Quản trị xem thống kê, quản lý môn học/lớp, xem danh sách sinh viên và đăng ký, theo dõi audit log.
-- Phiên đăng nhập dùng cookie `HttpOnly`; tải lại trang không làm mất phiên. Tùy chọn ghi nhớ chỉ lưu tên tài khoản trên trình duyệt, không lưu mật khẩu.
-- Outbox, idempotency, phân quyền/kiểm tra quyền sở hữu, giới hạn tốc độ đăng nhập và health endpoints hỗ trợ vận hành hệ thống.
+- Sinh viên tạo tài khoản, đăng nhập, tìm lớp theo học kỳ, đăng ký hoặc hủy đăng ký và xem thời khóa biểu/lịch thi.
+- Hệ thống từ chối đăng ký trùng học phần hoặc xung đột lịch, đưa sinh viên vào waitlist khi lớp đầy và nâng người chờ tiếp theo khi chỗ được hủy.
+- Quản trị xem thống kê, quản lý môn/lớp và xem danh sách đăng ký.
+- API dùng JWT Bearer; giao diện giữ phiên đăng nhập theo cơ chế của source.
 
-## Yêu cầu
+## Chạy bằng Docker
 
-- Docker Desktop đang chạy ở chế độ Linux containers.
-- Docker Compose v2.
-- PowerShell trên Windows. Có thể cài .NET 10 SDK để build trực tiếp ngoài Docker.
+Yêu cầu Docker Desktop ở chế độ Linux containers và Docker Compose v2.
 
-## Cài đặt và chạy
-
-Mở PowerShell tại thư mục dự án:
+Nếu chưa có `.env`, tạo cấu hình local:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\setup.ps1
+```
+
+Setup không ghi đè `.env` đã tồn tại. Sau đó:
+
+```powershell
 docker compose config --quiet
 docker compose up --build -d
 docker compose ps
 ```
 
-Mở ứng dụng tại <http://localhost:3000>. Lần đầu chạy, các service khởi tạo database và dữ liệu demo khi `DEMO_SEED_ENABLED=true`.
+Mở giao diện tại <http://localhost:3000>. API được ánh xạ local tại <http://localhost:5064>. API tự áp dụng EF migrations và nạp dữ liệu demo khi `DEMO_SEED_ENABLED=true`.
 
-Tài khoản demo: `admin`, `student1`, `student2`, `student3`, `student4`. Mật khẩu được tạo/lưu trong file `.env` local dưới các biến `DEMO_ADMIN_PASSWORD` và `DEMO_STUDENT_PASSWORD`. Xem file này trên máy của bạn để đăng nhập; không commit hoặc gửi file `.env` cho người khác. Script setup không ghi đè `.env` đã tồn tại.
+Tài khoản demo là `admin@example.com` và `student1@example.com`. Mật khẩu nằm trong `.env` dưới `DEMO_ADMIN_PASSWORD` và `DEMO_STUDENT_PASSWORD`.
 
-Các địa chỉ local:
+## Chạy frontend khi phát triển
 
-| Thành phần | Địa chỉ |
-| --- | --- |
-| Giao diện và API qua Nginx | <http://localhost:3000> |
-| RabbitMQ Management | <http://localhost:15672> |
-| PostgreSQL, RabbitMQ AMQP, các service nội bộ | Chỉ truy cập trong Docker network |
-
-## Lệnh thường dùng
+Để chạy cả API và Vite trên máy, trước tiên tạo `.env` nếu chưa có rồi khởi động PostgreSQL:
 
 ```powershell
-# Xem trạng thái và log
-docker compose ps
-docker compose logs -f registration-api student-web
-
-# Build lại và khởi động
-docker compose up --build -d
-
-# Dừng, giữ database và tài khoản demo
-docker compose down
-
-# Khởi động lại
-docker compose up -d
+docker compose up -d course-registration-db
 ```
 
-Không dùng `docker compose down -v` nếu cần giữ dữ liệu local. Health endpoint qua giao diện là <http://localhost:3000/api/health/ready>.
-
-## Build ngoài Docker
+Trong terminal thứ nhất, chạy API. Script nạp cấu hình và secret từ `.env`, áp migration và nạp dữ liệu demo:
 
 ```powershell
-dotnet restore RealtimeCourseRegistration.slnx
-dotnet build RealtimeCourseRegistration.slnx -c Release
+.\scripts\run-api.ps1
 ```
 
-## Gọi API
+Trong terminal thứ hai, chạy giao diện:
 
-Browser gọi REST qua `http://localhost:3000/api/...`; Nginx bỏ prefix `/api` trước khi chuyển tiếp tới Registration.Api. SignalR dùng `/hubs/courses`. REST route bên trong API không có prefix này, ví dụ `/courses`, `/registrations` và `/admin/courses`.
+```powershell
+Set-Location .\frontend
+npm ci
+npm run dev
+```
 
-## Thành phần
+Mặc định, API chạy tại `http://localhost:5064`, PostgreSQL tại `localhost:5433` và Vite tại `http://localhost:5173`. Không chạy API trong Docker cùng lúc với API trên host vì cả hai cùng dùng cổng 5064.
 
-- `Student.Web`: Blazor WebAssembly, giao diện sinh viên/quản trị và Nginx reverse proxy.
-- `Registration.Api`: REST API, xác thực cookie/JWT, phân quyền, Identity database và Outbox publisher.
-- `CourseCapacity.Service`: gRPC service quản lý đăng ký và sức chứa lớp.
-- `Notification.Service`: RabbitMQ consumer và SignalR Hub.
-- `Audit.Worker`: consumer ghi audit độc lập.
-- `Shared.Contracts`: protobuf, mã lỗi và integration-event contracts.
+Vite dùng API tại `http://localhost:5064/api`. Để build API ngoài Docker, dùng .NET 10 SDK:
 
-## Tài liệu
+```powershell
+dotnet build .\backend\CourseRegistration.Api\CourseRegistration.Api.csproj -c Release
+```
 
-- [Hướng dẫn demo](docs/demo.md)
-- [Đặc tả API](docs/api-specification.md)
-- [Kiến trúc](docs/architecture.md)
-- [Thiết kế cơ sở dữ liệu](docs/database-design.md)
-- [Báo cáo và giới hạn](docs/report.md)
-- [Trạng thái triển khai](docs/progress.md)
-- [Lưu bằng chứng commit hàng tuần](docs/git-evidence.md)
+## Tài liệu và dữ liệu
 
-## Trước khi dùng cho trường/lớp thật
-
-Bản hiện tại phù hợp để chạy demo hoặc triển khai thử trong môi trường kiểm soát. Trước khi mở cho người dùng thật, cần thay secrets và mật khẩu demo, cấu hình HTTPS/domain, thiết lập backup/restore database, và bổ sung quy trình cấp tài khoản/đặt lại mật khẩu phù hợp với tổ chức. Không bật seed tài khoản demo trên môi trường công khai.
+- Hợp đồng API, màn hình và luồng hệ thống: [docs/current-application.md](docs/current-application.md)
+- Trạng thái build/tích hợp: [docs/progress.md](docs/progress.md)
+- `docker compose down` giữ volume `course-registration-data`. Không dùng `docker compose down -v` nếu cần giữ dữ liệu.

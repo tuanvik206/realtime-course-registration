@@ -27,21 +27,16 @@ function New-Secret {
 }
 
 $values = [ordered]@{
-    POSTGRES_ADMIN_PASSWORD = New-Secret
-    IDENTITY_DB_PASSWORD = New-Secret
-    CAPACITY_DB_PASSWORD = New-Secret
-    AUDIT_DB_PASSWORD = New-Secret
-    RABBITMQ_USER = 'course_app'
-    RABBITMQ_PASSWORD = New-Secret
+    COURSE_REGISTRATION_DB_PASSWORD = New-Secret
     JWT_SIGNING_KEY = New-Secret
     JWT_ISSUER = 'course-registration'
     JWT_AUDIENCE = 'course-web'
-    AUDIT_INTERNAL_API_KEY = New-Secret
     DEMO_SEED_ENABLED = 'true'
     DEMO_ADMIN_PASSWORD = New-Secret
     DEMO_STUDENT_PASSWORD = New-Secret
+    DB_PORT = '5433'
     WEB_PORT = '3000'
-    RABBITMQ_MANAGEMENT_PORT = '15672'
+    API_PORT = '5064'
 }
 
 $lines = foreach ($entry in $values.GetEnumerator()) {

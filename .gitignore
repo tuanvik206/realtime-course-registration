@@ -1,5 +1,6 @@
 **/bin/
 **/obj/
+**/TestResults/
 .vs/
 .vscode/
 .idea/
@@ -11,9 +12,15 @@
 .env
 .env.*
 !.env.example
+!frontend/.env.development
+!frontend/.env.production
 *.pfx
 *.snupkg
 artifacts/
+src/
+tests/
+coverage/
 node_modules/
+frontend/dist/
 Thumbs.db
 Desktop.ini
