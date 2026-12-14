@@ -1,5 +1,8 @@
 .git
 .gitignore
+backend/CourseRegistration.Api/artifacts/
+backend/CourseRegistration.Api/bin/
+backend/CourseRegistration.Api/obj/
 **/bin
 **/obj
 **/TestResults

@@ -17,8 +17,8 @@
 *.pfx
 *.snupkg
 artifacts/
-src/
-tests/
+/src/
+/tests/
 coverage/
 node_modules/
 frontend/dist/

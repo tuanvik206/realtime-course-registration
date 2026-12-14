@@ -5,7 +5,9 @@
 ## Chức năng
 
 - Sinh viên tạo tài khoản, đăng nhập, tìm lớp theo học kỳ, đăng ký hoặc hủy đăng ký và xem thời khóa biểu/lịch thi.
+- Sinh viên quản lý tên hiển thị, xem thông tin khoa/mã số và đổi mật khẩu trong hồ sơ cá nhân.
 - Hệ thống từ chối đăng ký trùng học phần hoặc xung đột lịch, đưa sinh viên vào waitlist khi lớp đầy và nâng người chờ tiếp theo khi chỗ được hủy.
+- Trang tổng quan lọc số tín chỉ theo học kỳ, nhắc lịch thi sắp tới; điều hướng hỗ trợ cả điện thoại và máy tính.
 - Quản trị xem thống kê, quản lý môn/lớp và xem danh sách đăng ký.
 - API dùng JWT Bearer; giao diện giữ phiên đăng nhập theo cơ chế của source.
 

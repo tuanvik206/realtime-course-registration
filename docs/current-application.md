@@ -16,9 +16,10 @@ Trong Compose mặc định, Nginx và API cùng origin qua `http://localhost:30
 ## Các màn hình
 
 - `/login`, `/register`: đăng nhập và tự đăng ký tài khoản Student.
-- `/`: dashboard sinh viên; `/registration`: đăng ký tín chỉ theo học kỳ, tìm lớp, xem chỗ còn lại và cảnh báo lịch trùng.
+- `/`: dashboard sinh viên; lọc số tín chỉ/học phần theo học kỳ và xem lịch thi sắp tới. `/registration`: đăng ký tín chỉ theo học kỳ, tìm lớp, xem chỗ còn lại và cảnh báo lịch trùng.
 - `/courses`, `/courses/:id`: danh mục và chi tiết môn/lớp.
-- `/schedule`: lọc lịch theo học kỳ, xem dạng danh sách/thời khóa biểu tuần/lịch thi; cho phép hủy đăng ký.
+- `/schedule`: lọc lịch theo học kỳ, xem dạng danh sách/thời khóa biểu tuần/lịch thi; cho phép hủy đăng ký. Menu điều hướng có bố cục dành cho màn hình điện thoại.
+- `/profile`: cập nhật tên hiển thị, xem mã số/khoa/email và đổi mật khẩu.
 - `/admin`: dashboard; `/admin/courses`, `/admin/sections`, `/admin/reports`: quản lý và báo cáo.
 
 Quyền UI được kiểm tra theo role, còn API là nơi xác thực JWT và quyền sở hữu.
@@ -42,6 +43,8 @@ Prefix là `/api`; các request/response dùng camelCase theo ASP.NET Core JSON 
 | `POST` | `/api/enrollments` | Student |
 | `DELETE` | `/api/enrollments/{id}` | Student sở hữu enrollment hoặc Admin |
 | `GET` | `/api/students/{id}/schedule` | Sinh viên chính mình hoặc Admin; trả lịch học và dữ liệu lịch thi đã công bố |
+| `GET`, `PUT` | `/api/students/me` | Student; xem/cập nhật tên hiển thị trên hồ sơ của chính mình |
+| `POST` | `/api/students/me/password` | Student; đổi mật khẩu sau khi xác minh mật khẩu hiện tại |
 | `GET` | `/api/admin/stats` | Admin |
 
 Nghiệp vụ enrollment giữ theo source: ngăn đăng ký cùng lớp hoặc lớp khác của cùng học phần trong một học kỳ, kiểm tra xung đột lịch, đưa vào waitlist khi đủ chỗ và nâng người chờ tiếp theo khi một chỗ được hủy. PostgreSQL khóa hàng sinh viên và lớp học phần trong giao dịch để đồng bộ đăng ký đồng thời; sinh viên hủy rồi đăng ký lại cùng lớp được dùng lại bản ghi hiện có theo unique index hiện tại.
